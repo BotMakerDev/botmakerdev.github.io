@@ -172,6 +172,49 @@ const systems = [
     </div>
   </section>
 
+  <section id="android">
+    <div class="wrap">
+      <h2>For Android games</h2>
+      <p class="lede">
+        A bot made for an Android game runs on its reference device: an emulator BotMaker builds on your computer
+        from a fixed recipe, so the game looks the same to the bot everywhere. BotMaker downloads its own emulator.
+        What you install yourself is Google's Android SDK command-line tools.
+      </p>
+      <ol class="steps">
+        <li>
+          <h3>Get the command-line tools</h3>
+          <p>
+            Download <em>Command line tools only</em> from
+            <a href="https://developer.android.com/studio#command-line-tools-only">Android Studio's download page</a>
+            and unzip it so that its <code>bin</code> folder is <code>cmdline-tools/latest/bin</code> inside your
+            Android SDK folder. That folder is <code>$ANDROID_HOME</code> if you set it, otherwise the one Android
+            Studio uses (<code>~/Android/Sdk</code> on Linux, <code>%LOCALAPPDATA%\Android\Sdk</code> on Windows,
+            <code>~/Library/Android/sdk</code> on macOS). If you already have Android Studio, add
+            <em>Android SDK Command-line Tools (latest)</em> in its SDK Manager instead.
+          </p>
+        </li>
+        <li>
+          <h3>Install platform-tools and accept the licences</h3>
+          <p>Run these yourself: BotMaker never accepts a licence for you.</p>
+          <Snippet code={'cmdline-tools/latest/bin/sdkmanager platform-tools\ncmdline-tools/latest/bin/sdkmanager --licenses'} />
+          <p>
+            The second command shows each licence, including the Android system image's, and asks you to accept it.
+            If you skip it, the first build of a reference device stops and shows you the licence it needs.
+          </p>
+        </li>
+        <li>
+          <h3>Build the reference device</h3>
+          <p>
+            In Studio, open <em>📱 Emulators ▸ Reference devices</em> and press <em>Build…</em> on the version your
+            bot names, or start the bot: its first run builds the device. The build installs the
+            system image, sets every value of the recipe and saves a snapshot that each run starts from. It takes a
+            few minutes and needs a few GB of disk. On Linux, the emulator needs KVM (<code>/dev/kvm</code>).
+          </p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
   <section id="tools">
     <div class="wrap">
       <h2>The other tools</h2>
