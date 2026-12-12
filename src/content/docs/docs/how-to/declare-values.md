@@ -43,7 +43,7 @@ The steps come in a fixed order, and each offers only what may come next, so the
 
 The plugin class names the holder: `StudioPlugin.declare().types(ExampleTypes.class)`.
 
-## 2. The short form: a factory and its links
+## 2. The short form: a factory, and links you never declare
 
 Your own type needs only its factory:
 
@@ -54,7 +54,6 @@ public record Greeting(String who, int times) {
         return new Greeting(who, 1);
     }
 
-    @Link
     public Greeting times(int times) {
         return new Greeting(who, times);
     }
@@ -65,43 +64,34 @@ public record Greeting(String who, int times) {
 .writtenAs(Greeting::to)
 ```
 
-Studio finds every part of the call by name and type:
+`writtenAs` names the call that starts a value, and Studio reads each factory parameter by the accessor of the same
+name: `to(String who)` is read by `who()`, a `boolean` parameter by `isX()` too. The accessor's type must fit the
+parameter.
 
-- **Each factory parameter is read by the accessor of the same name.** `to(String who)` is read by `who()`. A
-  `boolean` parameter may also be read by `isX()`. The accessor's type must fit the parameter.
-- **Each method marked `@Link` is chained after the factory.** `times(int)` pairs with `times()`. A `@Link` that
-  takes nothing is a flag, `dragged()`, read by `boolean isDragged()`. `@Link` is
-  `com.botmaker.plugin.api.value.Link`, from the contract. A link inherited from an interface counts.
-- **Links are written in a fixed order:** a record's in the order of its components, any other type's by name. A
-  `@Link` whose reader a factory parameter already reads is skipped, since the factory writes that part.
-- **A link is written only when it changes the value.** `Greeting.to("world")` already has `times` 1, so Studio
-  writes no `.times(1)`.
+**Links are not declared.** `botmaker-plugin-parent` weaves your classes when it builds them, so each value records
+the calls that made it: `Greeting.to("world").times(3)` remembers `to("world")`, then `times(3)`. A public
+constructor called from outside its class starts a chain too (`new Shot("a.png").frames(3)`), but a record's
+canonical constructor never does, since your own code calls it to copy a value. Studio writes a value by the calls it
+recorded, and reads a bot's chain by running your own public methods on what it read. Nothing pairs a link with a
+reader, so any public method that answers your type is a link, whatever its name.
+
+A value with no recorded calls, such as one your code copies by its canonical constructor, is written by its
+factory's parts alone, and its links are lost. A plugin that edits a value its bot wrote should edit the recorded
+calls (`Chains.withArgs`, `Chains.without` in bot-api) instead of copying the record.
 
 A parameter name is only kept when the class is compiled with `-parameters`. `botmaker-plugin-parent` does that for
-you; in a build of your own, add it to `maven-compiler-plugin`.
+you; in a build of your own, add it to `maven-compiler-plugin`, and run the weaver at `process-classes` as
+plugin-parent does.
 
 Names are checked when the declaration is first built, which happens in your own `mvn verify`
-(`PluginTests.assertDeclared`) and in `botmaker plugin validate`: never in a bot. A parameter or a `@Link` with no
-reader of its name and type is refused with a message naming it:
+(`PluginTests.assertDeclared`) and in `botmaker plugin validate`: never in a bot. A parameter with no reader of its
+name and type is refused with a message naming it:
 
 ```text
 com.example.greetings.api.Greeting.to's part who has no reader: com.example.greetings.api.Greeting needs a public who() answering a java.lang.String, or give an accessor per part
-
-com.example.greetings.api.Greeting.times is marked @Link but com.example.greetings.api.Greeting has no public times() answering a int to read its part by: rename the reader, or declare the link with .with/.flag
 ```
 
 Rename one side, or name the reader yourself (section 4).
-
-A larger example from the SDK: a tree of buttons, `Tree.of(nodes)` followed by any of `.dragged()`, `.wheel(3)` and
-the traits every input has, is declared as
-
-```java
-public static final DeclaredCall<Tree> TREE_SHAPE = ComponentType.part(Tree.class)
-        .writtenAs(Tree::of)
-        .<BooleanSupplier>with(Tree::when, Parts.INPUT_WHEN.part(ScreenTypes::condition));
-```
-
-Only `when` is spelled out, because its value is a method reference (section 5).
 
 ## 3. Parts: calls that are not types of their own
 
@@ -118,8 +108,8 @@ that holds it.
 
 ## 4. When names do not pair: the explicit form
 
-Some types have no `@Link`s and no parameter names to read: JDK classes, or a library's. Some pairs have
-different names on each side. Name the readers yourself, one per factory parameter, in order:
+Some types have no parameter names to read: JDK classes, or a library's. Some pairs have different names on each
+side. Name the readers yourself, one per factory parameter, in order:
 
 ```java
 public static final PluginType<LocalDate> DATE = PluginType.value(LocalDate.class)
@@ -128,36 +118,25 @@ public static final PluginType<LocalDate> DATE = PluginType.value(LocalDate.clas
         .writtenAs(LocalDate::of, LocalDate::getYear, LocalDate::getMonthValue, LocalDate::getDayOfMonth);
 ```
 
-A link is named the same way, after the factory:
-
-| Step | Writes | Example |
-|---|---|---|
-| `.with(wither, reader)` | `.wither(part)` wherever the part differs from what the factory makes | `.with(BotSettings::displayBackend, settings -> settings.runIn().displayBackend())` |
-| `.flag(wither, isOn)` | `.wither()` wherever the value has it on and the factory's value has not | `.flag(Combo::repeating, Combo::repeats)` |
-
-A `.with` or `.flag` on a method that is also marked `@Link` replaces the inferred link in its place, so the two
-forms mix. A flag only turns something on; a setting that is on by default is declared by its negative (`.off()`).
+A class the weaver does not reach, such as a JDK or library class, records no calls, so it is written by its
+factory's parts alone, with no link.
 
 When javac cannot tell the factory's overloads apart, give the type arguments:
 `.<Key, Hotkey>writtenAs(Hotkey::of)`.
 
 ## 5. Parts Studio holds as something else: `Held`
 
-Some parts are not values Studio can write as they are. A `BooleanSupplier` is written as a method reference,
-`.when(Bot::inBattle)`, so Studio holds it as the text it reads. Declare such a part once, as a `Held` constant, and
-say how the text turns back into the part:
+Some factory parts are not values Studio can write as they are, such as a class literal. Declare such a part once, as
+a `Held` constant, and say how what Studio holds turns back into the part:
 
 ```java
 static final Held<Input, String> INPUT_WHEN = Held.as(String.class, input -> sourceOf(input.when()));
 ```
 
-```java
-.<BooleanSupplier>with(Strip::when, Parts.INPUT_WHEN.part(ScreenTypes::condition))
-```
-
-`Held.as(kind, take)` reads the part off a value; `.part(give)` turns what Studio holds back into what the wither
-takes. A factory that takes nothing Studio can hold, such as a class literal, uses `Held` parts in every place and
-`.builtFrom(parts -> …)` to build the value from them.
+`Held.as(kind, take)` reads the part off a value; `.part(give)` turns what Studio holds back into what the factory
+takes. A factory that takes nothing Studio can hold uses `Held` parts in every place and `.builtFrom(parts -> …)` to
+build the value from them. A link's argument needs none of this: a method reference or a lambda a bot wrote in a
+chain (`.when(Bot::inBattle)`) is kept as the bot wrote it.
 
 ## 6. Several factories for one class
 
@@ -167,12 +146,10 @@ declaration that writes it.
 
 ```java
 public static final DeclaredCall<Hotkey> HOTKEY_KEY_SHAPE = ComponentType.part(Hotkey.class)
-        .<Key, Hotkey>writtenAs(Hotkey::of)
-        .<BooleanSupplier>with(Hotkey::when, Parts.INPUT_WHEN.part(ScreenTypes::condition));
+        .<Key, Hotkey>writtenAs(Hotkey::of);
 
 public static final DeclaredCall<Hotkey> HOTKEY_COMBO_SHAPE = ComponentType.part(Hotkey.class)
-        .<Combo, Hotkey>writtenAs(Hotkey::of)
-        .<BooleanSupplier>with(Hotkey::when, Parts.INPUT_WHEN.part(ScreenTypes::condition));
+        .<Combo, Hotkey>writtenAs(Hotkey::of);
 ```
 
 This needs your type's `equals` (a record has one): without it no value builds back equal, so the first

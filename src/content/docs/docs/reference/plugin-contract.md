@@ -87,7 +87,8 @@ constructor taking no arguments; Studio builds it the first time it needs that s
 the same check in your plugin's own `mvn verify`.
 
 A value type says what a new one is, how a person edits it, and which Java call it is written as:
-`.writtenAs(Greeting::to)` reads the factory's parts by name, and chains each method marked `@Link`.
+`.writtenAs(Greeting::to)` reads the factory's parts by name; the links after it are the calls each value recorded,
+which `botmaker-plugin-parent`'s build weaves in, so none is declared.
 [Declare a plugin's values](/docs/how-to/declare-values/) covers every form, and
 [Values are Java](/docs/explanation/values-are-java/) why Studio, not the plugin, writes the call.
 

@@ -32,10 +32,11 @@ That line is the value. There is no second copy of it anywhere.
 A plugin does not read or write the calls of its values. It declares, once, which call its type is written as
 ([Declare a plugin's values](/docs/how-to/declare-values/)). From that, Studio does both directions:
 
-1. **Reading.** Studio finds the call in the source, reads each argument, and calls the plugin's factory with them.
-   The plugin's editor is handed a `Greeting`, never text.
-2. **Writing.** The editor hands back a new `Greeting`. Studio takes it apart through the same declaration and
-   writes the call, with each link only where it changes the value.
+1. **Reading.** Studio finds the call in the source, reads each argument, and calls the plugin's factory with them,
+   then each link after it, the plugin's own public methods. The plugin's editor is handed a `Greeting`, never text.
+2. **Writing.** The editor hands back a new `Greeting`. Each value recorded the calls that made it (the plugin's
+   build weaves that in), and Studio writes those calls as an edit of what the bot wrote, its comments kept. A value
+   with no recorded calls is written by its declared factory's parts alone.
 
 So a plugin does not quote strings, add imports or parse calls, and cannot disagree with Studio about any of them.
 When the Java grammar grows, Studio learns it once, for every plugin. One narrow exception: a part that is itself
@@ -55,8 +56,8 @@ with `equals`, such as a record, the plugin seldom needs to say which.
 
 ## Names, checked at the plugin's build
 
-The short form pairs a factory's parameter with the accessor of the same name, and a `@Link` method with its
-reader. Matching by name sounds fragile, but it is name **and** type, and it is checked when the plugin builds:
+The short form pairs a factory's parameter with the accessor of the same name; links pair with nothing, since each
+value records them. Matching by name sounds fragile, but it is name **and** type, and it is checked when the plugin builds:
 `mvn verify` builds every declaration, and one that does not pair is refused with a message naming the part. A
 mistake stops the plugin's author, never a bot. The explicit form stays for types whose names do not pair, such as
 the JDK's.
