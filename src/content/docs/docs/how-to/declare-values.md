@@ -68,20 +68,16 @@ public record Greeting(String who, int times) {
 name: `to(String who)` is read by `who()`, a `boolean` parameter by `isX()` too. The accessor's type must fit the
 parameter.
 
-**Links are not declared.** `botmaker-plugin-parent` weaves your classes when it builds them, so each value records
-the calls that made it: `Greeting.to("world").times(3)` remembers `to("world")`, then `times(3)`. A public
-constructor called from outside its class starts a chain too (`new Shot("a.png").frames(3)`), but a record's
-canonical constructor never does, since your own code calls it to copy a value. Studio writes a value by the calls it
-recorded, and reads a bot's chain by running your own public methods on what it read. Nothing pairs a link with a
-reader, so any public method that answers your type is a link, whatever its name.
+**Links are not declared.** Studio reads a bot's chain, `Greeting.to("world").times(3)`, by running your own public
+methods on what it read, so any public method that answers your type is a link, whatever its name. Your editor edits
+that chain as the bot wrote it, call by call ([Edit a value as the bot wrote it](/docs/how-to/edit-a-value/)): a
+call it does not touch stays, comments included.
 
-A value with no recorded calls, such as one your code copies by its canonical constructor, is written by its
-factory's parts alone, and its links are lost. A plugin that edits a value its bot wrote should edit the recorded
-calls (`Chains.withArgs`, `Chains.without` in bot-api) instead of copying the record.
+A value your code builds as an object, such as one your editor hands back with `ctx.set(greeting)`, is written by
+its factory's parts alone, so a link the bot wrote is refused rather than lost. Edit the expression instead.
 
 A parameter name is only kept when the class is compiled with `-parameters`. `botmaker-plugin-parent` does that for
-you; in a build of your own, add it to `maven-compiler-plugin`, and run the weaver at `process-classes` as
-plugin-parent does.
+you; in a build of your own, add it to `maven-compiler-plugin`.
 
 Names are checked when the declaration is first built, which happens in your own `mvn verify`
 (`PluginTests.assertDeclared`) and in `botmaker plugin validate`: never in a bot. A parameter with no reader of its
@@ -118,8 +114,7 @@ public static final PluginType<LocalDate> DATE = PluginType.value(LocalDate.clas
         .writtenAs(LocalDate::of, LocalDate::getYear, LocalDate::getMonthValue, LocalDate::getDayOfMonth);
 ```
 
-A class the weaver does not reach, such as a JDK or library class, records no calls, so it is written by its
-factory's parts alone, with no link.
+A JDK or library value built as an object is written by its factory's parts alone, with no link.
 
 When javac cannot tell the factory's overloads apart, give the type arguments:
 `.<Key, Hotkey>writtenAs(Hotkey::of)`.
