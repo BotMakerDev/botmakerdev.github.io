@@ -129,8 +129,9 @@ export function filterRows(rows, { query = '', kind = 'all' } = {}) {
 
 /**
  * The rows after the browser's re-read: the live catalog's when it read, the built ones otherwise. A plugin keeps
- * the page link only when the build made that page, and a bot its Download only when the build looked up that
- * same release's `.bmk`: the browser cannot read github.com's release pages, so a newer one waits for the next build.
+ * the page link only when the build made that page, and a bot its file link only when the build looked up that
+ * same release's `.bmk`. The browser cannot read github.com's release pages, so a newer release links its release
+ * page until the next build; it keeps Open in Studio, which asks Studio for the catalog's file and needs no address.
  * A row the build saw at the same tag keeps what it found of the icon; a newer one shows it unchecked, over its letter.
  *
  * @param {Row[]} built
@@ -148,7 +149,10 @@ export function mergeLive(built, live, pages = new Set(built.filter((row) => row
       next = { ...rest, ...(was.icon ? { icon: was.icon } : {}) };
     }
     if (row.kind !== 'bot') return next;
-    if (!row.bmkTag || was?.bmkTag !== row.bmkTag || was.bmkSha256 !== row.bmkSha256) return next;
+    if (!row.bmkTag) return next;
+    if (was?.bmkTag !== row.bmkTag || was.bmkSha256 !== row.bmkSha256) {
+      return { ...next, download: `https://github.com/${row.repo}/releases/tag/${encodeURIComponent(row.bmkTag)}` };
+    }
     return { ...next, ...(was.download ? { download: was.download } : {}), ...(was.gone ? { gone: true } : {}) };
   });
 }

@@ -169,7 +169,7 @@ test('a bot whose release is gone says so and links nothing; one with no .bmk sh
   assert.ok(!plainEl.textContent.includes('no longer available'));
 });
 
-test('the re-read keeps a Download only for the release the build looked up', () => {
+test('the re-read keeps the file for the release the build looked up, a newer one\'s release page', () => {
   const json = v5();
   json.bots.push(bmkBot);
   const catalog = readCatalog(json);
@@ -179,10 +179,12 @@ test('the re-read keeps a Download only for the release the build looked up', ()
   assert.equal(mergeLive(built, readCatalog(json))[0].download, url);
   const newer = v5();
   newer.bots.push({ ...bmkBot, releases: [{ tag: 'v1.3.0', commit: 'def5678', plugins: [], bmkSha256: SHA }] });
-  assert.equal(mergeLive(built, readCatalog(newer))[0].download, undefined);
+  assert.equal(mergeLive(built, readCatalog(newer))[0].download,
+    'https://github.com/someone/farm-bot/releases/tag/v1.3.0');
   const repinned = v5();
   repinned.bots.push({ ...bmkBot, releases: [{ ...bmkBot.releases[0], bmkSha256: 'c'.repeat(64) }] });
-  assert.equal(mergeLive(built, readCatalog(repinned))[0].download, undefined);
+  assert.equal(mergeLive(built, readCatalog(repinned))[0].download,
+    'https://github.com/someone/farm-bot/releases/tag/v1.2.0');
 });
 
 test('Download names the file\'s release when the newest one has no .bmk', () => {
