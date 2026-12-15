@@ -9,7 +9,8 @@ sidebar:
 implementation and no Studio types in it. A plugin describes what it offers and hands values back as values;
 **Studio writes every character of Java**. [Make and publish a plugin](/docs/how-to/make-a-plugin/) starts you
 from a working one, and the contract's
-[javadoc](https://jitpack.io/com/github/BotMakerDev/botmaker-studio-api/latest/javadoc/) describes every type.
+[sources](https://github.com/BotMakerDev/botmaker-studio-api/tree/main/src/main/java/com/botmaker/plugin/api)
+describe every type in their javadoc.
 
 ```xml
 <dependency>
