@@ -112,8 +112,29 @@ public Run popups(Runnable popups) { … }
 When a bot upgrades past release N+1, Studio lists each use of the element with "dropped by *your plugin*: *your
 sentence*", and its author changes those uses by hand or lets Studio's default repair mark them.
 
-`botmaker plugin validate` warns about each element deprecated for removal that has no rule, no body that is one, and no such mark. It
-is a warning only: the plugin still passes, and the catalog still lists it.
+`botmaker plugin validate` refuses each element deprecated for removal that has no rule, no body that is one, and no
+such mark: the release that deletes it would be too late to say what replaces it. Only what a bot can name counts:
+public elements, and protected ones of a class it may extend, outside your plugin class's own package and any
+`internal` package.
+
+## Removing an element
+
+`botmaker plugin validate` compares your build with your last release (the newest tag older than the version you
+build) and refuses one that removes an element that release did not deprecate for removal with a rule, a body that is
+one, or `@Migrate.Dropped`. A member moved to a superclass is not removed, nor one whose return type alone changed.
+
+To remove something outright, without the release in between, list it in your pom:
+
+```xml
+<properties>
+    <botmaker.removed>com.example.api.OldThing com.example.api.legacy.*</botmaker.removed>
+</properties>
+```
+
+Each entry is a type's binary name, or a package followed by `.*` (that package and the ones below it). Only whole
+types are removed this way: a method or field gone from a class that stays still needs the release in between. A bot
+that used it gets Studio's default repair. An entry that removes nothing is a warning, so take it out after the
+release.
 
 ## Trying a rule
 
