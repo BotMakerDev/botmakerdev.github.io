@@ -142,6 +142,25 @@ types are removed this way: a method or field gone from a class that stays still
 that used it gets Studio's default repair. An entry that removes nothing is a warning, so take it out after the
 release.
 
+## Listing what you owe
+
+`botmaker plugin migrate`, in your plugin's folder, builds the plugin and lists each element it deprecates for
+removal, and each one gone since your last release, with how it stands: its own body is its rule, a rule names it,
+it is dropped, or it is open and why.
+
+On a terminal it then asks about each open one:
+
+- **write the rule**: the rule's signature goes into your plugin's `Migrations` class, which is made beside your plugin
+  class when there is none. Fill in its body;
+- **drop it**: `@Migrate.Dropped("…")` goes on the element, with the sentence you type;
+- **restore it**, for a method, constructor or field you removed too early from a class that is still there: its
+  declaration comes back from your last release's sources jar, deprecated for removal. The plugin is compiled
+  afterwards, and the file is put back as it was if it fails. Run the command again to write a rule for it or drop it.
+  A whole class is named, never restored;
+- or leave it.
+
+Without a terminal (in CI, say), or with `--list`, it only lists, and exits 1 while one is open.
+
 ## Trying a rule
 
 Build release N into your local Maven repository, and open a bot that uses the old element with **Dev mode** on
