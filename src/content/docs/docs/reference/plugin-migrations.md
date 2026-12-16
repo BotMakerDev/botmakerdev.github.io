@@ -95,6 +95,11 @@ static Rect area(int x, int y, int width, int height) {
   compiles. Give exactly one of the two.
 - **The body** is one `return` of an expression, or one statement for a `void` rule.
 - **An old parameter type that is gone** is written as the type its own `TYPE` rule returns.
+- **Use each parameter once.** A use whose part does something, such as calling a method, is left as written for
+  review when the body uses that parameter twice, not at all, only under a condition or in a lambda, or before a
+  parameter that comes earlier in the call. Lambdas, method references, a value's factory
+  (`List.of`, `Duration.ofMillis`) and records are exempt, so a body may still drop them.
+- **A varargs element** takes a varargs last parameter: a call's trailing arguments go where it stands.
 - **A managed value** the rule changes is written beside the original as a copy marked `@Migrated`, and the original
   stays until its author switches the uses. Any other use is rewritten in place.
 
