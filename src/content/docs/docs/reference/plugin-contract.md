@@ -136,8 +136,8 @@ The `meta` package holds the marks Studio and the bot's author write as the bot 
 ## Changing your API
 
 Removing or reshaping a public method, constructor, field or class takes two releases: release N keeps the old
-element `@Deprecated(forRemoval = true)` beside a `@Migrate` rule that rewrites a bot's uses, and release N+1 deletes
-both. [Migration rules](/docs/reference/plugin-migrations/) shows how to write one.
+element `@Deprecated(forRemoval = true)`, with a body that says what replaces it or beside a `@Migrate` rule that
+does, and release N+1 deletes both. Studio rewrites a bot's uses from either. [Migration rules](/docs/reference/plugin-migrations/) shows how to write one.
 
 ## What Studio hands a plugin
 

@@ -94,8 +94,8 @@ expression, compiled against the new release.
 Studio **substitutes the rule, it never runs it**: at each use of the old element, it puts that use's own parts
 into the rule's body, and checks that the result compiles. All the rewrites go in as one version you can undo.
 
-A plugin may ship rules of its own, for elements it keeps deprecated for one release. Those are listed as
-"from <plugin>". They cannot be edited, but **Write my own** writes your rule in their place, and yours wins.
+A plugin may ship rules of its own, for elements it keeps deprecated for one release. An old method that only calls
+the new one is such a rule by itself. Those are listed as "from <plugin>". They cannot be edited, but **Write my own** writes your rule in their place, and yours wins.
 
 **Project ▸ Migrate…** lists what the new release breaks and the rule each break has: none, seeded or written.
 **Write rule** writes a starting rule with the old signature and a body that compiles, marked

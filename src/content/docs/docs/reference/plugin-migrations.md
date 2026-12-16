@@ -11,9 +11,10 @@ becomes, and Studio rewrites each use in the bot when its author upgrades your p
 
 ## Two releases
 
-1. **Release N** keeps the old element, marked `@Deprecated(forRemoval = true)`, and adds a `@Migrate` rule for it
-   anywhere in your plugin. Your own build compiles the rule against the element that is still there.
-2. **Release N+1** deletes the element and its rule together.
+1. **Release N** keeps the old element, marked `@Deprecated(forRemoval = true)`. When the element's own body says what
+   replaces it, that is all. Otherwise you add a `@Migrate` rule for it anywhere in your plugin, and your own build
+   compiles the rule against the element that is still there.
+2. **Release N+1** deletes the element, and its rule if it has one.
 
 A plugin whose pom names `botmaker-plugin-parent` publishes a sources jar, and Studio reads your rules from it: the
 annotation is kept only in sources. Studio reads the sources jar of the version the bot moves **from**, so an upgrade
@@ -22,6 +23,28 @@ rule from your plugin, only Studio's default repair, and its author finishes by 
 
 A rule the bot's author writes for the same element wins over yours. Two plugin rules for one element are both
 refused.
+
+## When the old element's body is the rule
+
+A renamed method usually calls the new one. Studio reads that call and writes it in the bot, so you write no rule:
+
+```java
+@Deprecated(forRemoval = true)
+public Scrolling holding(List<ImageTemplate> members) {
+    return members(members);
+}
+```
+
+A bot's `area.holding(pictures)` becomes `area.members(pictures)`. This works when:
+
+- the body is one `return` or one statement; for a constructor, one `this(…)` call; for a constant, its value;
+- everything it names is public and in a package a bot may use: nothing in an `internal` package, and nothing in the
+  package of your plugin class unless the element is there too.
+
+A whole type, an enum constant, a protected member, a generic class's constructor, an empty method a bot may
+override, and a body that does more need a rule.
+`botmaker plugin validate` lists each element whose body cannot serve, says why, and gives you the rule's signature
+to fill in. A rule you write wins over the body.
 
 ## Writing a rule
 
@@ -89,7 +112,7 @@ public Run popups(Runnable popups) { … }
 When a bot upgrades past release N+1, Studio lists each use of the element with "dropped by *your plugin*: *your
 sentence*", and its author changes those uses by hand or lets Studio's default repair mark them.
 
-`botmaker plugin validate` warns about each element deprecated for removal that has neither a rule nor this mark. It
+`botmaker plugin validate` warns about each element deprecated for removal that has no rule, no body that is one, and no such mark. It
 is a warning only: the plugin still passes, and the catalog still lists it.
 
 ## Trying a rule
