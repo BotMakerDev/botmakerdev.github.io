@@ -18,8 +18,9 @@ becomes, and Studio rewrites each use in the bot when its author upgrades your p
 
 A plugin whose pom names `botmaker-plugin-parent` publishes a sources jar, and Studio reads your rules from it: the
 annotation is kept only in sources. Studio reads the sources jar of the version the bot moves **from**, so an upgrade
-from release N still finds the rule after N+1 dropped it. A bot that jumps from before N straight past it gets no
-rule from your plugin, only Studio's default repair, and its author finishes by hand.
+from release N still finds the rule after N+1 dropped it. A bot that jumps from before N straight past it still
+meets the rule: Studio walks every release in between whose sources jar holds a rule or an element marked for removal,
+oldest first, and applies each one's rules in turn. A release Studio cannot download is skipped, and the author is told.
 
 A rule the bot's author writes for the same element wins over yours. Two plugin rules for one element are both
 refused.
