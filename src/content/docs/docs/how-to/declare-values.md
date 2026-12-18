@@ -119,19 +119,23 @@ A JDK or library value built as an object is written by its factory's parts alon
 When javac cannot tell the factory's overloads apart, give the type arguments:
 `.<Key, Hotkey>writtenAs(Hotkey::of)`.
 
-## 5. Parts Studio holds as something else: `Held`
+## 5. A method reference as a part: `builtBy`
 
-Some factory parts are not values Studio can write as they are, such as a class literal. Declare such a part once, as
-a `Held` constant, and say how what Studio holds turns back into the part:
+A part the bot writes as a method reference (`Progress::gold`, `Bot::inBattle`) is read by a plain accessor, like any
+other. Studio gives your factory a stand-in of the parameter's type: it equals another stand-in of the same text, and
+Studio writes it back as the bot wrote it. Calling it throws.
+
+When your factory calls the reference while it builds the value, give Studio your own method that does not. It takes
+the factory's parts, may be private, and is called instead of the factory:
 
 ```java
-static final Held<Input, String> INPUT_WHEN = Held.as(String.class, input -> sourceOf(input.when()));
+public static final DeclaredCall<Check> AT_LEAST_SHAPE = ComponentType.part(Check.class)
+        .<Fact, Integer, Check>writtenAs(Checks::atLeast, Check::fact, Check::limit)
+        .builtBy((Ref.Of2<Fact, Integer, Check>) MyTypes::atLeast);
 ```
 
-`Held.as(kind, take)` reads the part off a value; `.part(give)` turns what Studio holds back into what the factory
-takes. A factory that takes nothing Studio can hold uses `Held` parts in every place and `.builtFrom(parts -> …)` to
-build the value from them. A link's argument needs none of this: a method reference or a lambda a bot wrote in a
-chain (`.when(Bot::inBattle)`) is kept as the bot wrote it.
+`builtBy` takes only a static method or a constructor with the same parts. A method that answers null or throws means
+"not this call".
 
 ## 6. Several factories for one class
 
