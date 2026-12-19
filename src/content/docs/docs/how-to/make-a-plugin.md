@@ -72,6 +72,17 @@ This runs the checks the catalog runs on a plugin, among them building every hol
 Studio does. A missing changelog or icon is a warning, never a failure. A local pass is not a promise: the catalog also checks that the
 published pom declares the coordinate JitPack serves for your repository, which only a release can show.
 
+The library is plain Java and names no BotMaker type: the plugin module says what Studio offers of it (its palette
+step) and how each value is written back. To see what that glue leaves out of the library, and to write it:
+
+```bash
+botmaker plugin check    # each gap: a factory with no shape, an overload with no reference, a class not offered
+botmaker plugin fix      # writes the fix of every gap, builds again, and puts the files back if that fails
+```
+
+A gap you leave on purpose goes in `src/main/botmaker/check.txt`, one member and its reason per line. An agent does
+the same through the core's `plugin_engine` tool.
+
 ## 3. Try it in Studio
 
 Either let the command do it:

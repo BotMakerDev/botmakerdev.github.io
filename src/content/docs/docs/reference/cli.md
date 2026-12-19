@@ -161,6 +161,42 @@ also checks that the published pom declares the coordinate JitPack serves for th
 | `--no-build` | Trust the existing `target/classes`. |
 | `--coordinate` | Check a published artifact instead of a working copy: catches a plugin that builds on your machine but publishes a pom nobody else can resolve. |
 
+It also compares the library with the one your last release pinned: a public member removed or reshaped needs a
+`@Migrate` rule in the plugin, or its name in the pom's `<botmaker.removed>`.
+
+### plugin check
+
+```
+botmaker plugin check [--json] [<dir>]
+```
+
+Build the plugin, then list what its glue leaves out of the library: a factory with no shape, a type a bot builds
+that Studio cannot read back, an overload with no reference, a class the palette neither offers nor hides. Dismiss
+one in `src/main/botmaker/check.txt`, `<member> <reason>` per line; a line naming a member that is gone is reported.
+Exit 1 while a gap or a stale line is left.
+
+| Option | |
+|---|---|
+| `<dir>` | The plugin module, or the repository holding it. Default: the current folder. |
+| `--json` | Print the gaps and the stale lines as JSON, for an agent. |
+
+### plugin fix
+
+```
+botmaker plugin fix [<dir>] [--gap=<member>]… [--point <kind> <type> <call>…]
+```
+
+Write the fix of each gap `plugin check` lists: a part for a factory, a `Ref` constant in `LibraryRefs` for a member
+named nowhere, an offer in the palette. `--point` writes a fact about a type's calls as a step of its `CallSchema`
+(kinds `exclusive`, `after`, `implies`, `converts`, `cleared-on`). The plugin is built again after; if it no longer
+compiles, every file written is put back. Exit 1 while a gap is left.
+
+| Option | |
+|---|---|
+| `<dir>` | The plugin module, or the repository holding it. Default: the current folder. Before `--point`. |
+| `--gap` | Fix only this gap, its member as `plugin check` prints it. Repeatable. Default: every gap. |
+| `--point` | One fact per run, last on the line: its words run to the end. A call is `Type::name` or the member as `plugin check` prints it. |
+
 ### plugin run
 
 ```
