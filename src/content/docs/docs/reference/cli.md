@@ -116,7 +116,7 @@ alone is a working command line.
 
 | Option | |
 |---|---|
-| `<artifact-id>` | The Maven artifact id, and the folder's name, e.g. `discord-notifier`. |
+| `<artifact-id>` | The repository's name, its pom's artifact id and the folder's name, e.g. `discord-notifier`. The modules are `<name>` (the library) and `<name>-plugin` (the plugin), `<name>` being the id less a trailing `-plugin`. |
 | `--dir` | Where to generate. Default: the current folder. |
 | `--owner` | The GitHub account the repository goes under; the `groupId` is `com.github.<owner>`. Default: the account `gh` is signed in to. |
 | `--package` | The Java package. Default: `com.github.<owner>.<name with no punctuation>`. |

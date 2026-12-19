@@ -32,9 +32,21 @@ changelog's new sections when a user upgrades your plugin, so keep both current;
 with your own 64-pixel PNG. `DECLARE.md` walks through each kind of thing a plugin can declare;
 [Declare a plugin's values](/docs/how-to/declare-values/) covers value types in full.
 
-The plugin's identity is its pom's `groupId:artifactId`, `com.github.<owner>:<name>`: what JitPack serves the
-repository `<owner>/<name>` as, so it never changes when you publish. There is no separate id. The pom also says
-which class is the plugin, in one property:
+Every plugin has the same two modules, under the repository's `pom.xml`, which holds the version:
+
+```
+discord-notifier/
+  pom.xml                   the repository: version, parent, the two modules
+  discord-notifier/         the library: what a bot uses (api)
+  discord-notifier-plugin/  the plugin: what Studio loads (plugin, its tests)
+```
+
+The plugin's identity is the plugin module's `groupId:artifactId`,
+`com.github.<owner>.<name>:<name>-plugin`: what JitPack serves that module of the repository `<owner>/<name>` as, so
+it never changes when you publish. There is no separate id. A plugin's artifactId ends in `-plugin`;
+`botmaker plugin validate` refuses one that does not. If you rename a published plugin, set
+`<botmaker.plugin.formerly>` in its pom to the coordinate it had, and bots that use it follow the rename. The plugin
+module's pom also says which class is the plugin, in one property:
 
 ```xml
 <properties>
