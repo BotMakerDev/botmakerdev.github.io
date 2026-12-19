@@ -83,6 +83,21 @@ botmaker plugin fix      # writes the fix of every gap, builds again, and puts t
 A gap you leave on purpose goes in `src/main/botmaker/check.txt`, one member and its reason per line. An agent does
 the same through the core's `plugin_engine` tool.
 
+### Or open it in Studio
+
+Studio opens a plugin as a project of its own. On the home screen, **My plugins** lists the plugins in your projects
+folder; **＋ New plugin** creates one as `botmaker plugin new` does, and **Open folder…** opens one that lives
+elsewhere. The plugin window shows the library's types, each with a red dot while its glue has a gap, and switches
+between a page per type and a tab per kind of glue (palette, references, call facts, values, windows). Each gap has
+**Fix** and **Dismiss…**; the **Overview** fixes every easy one at once. Hiding or labelling a member, offering a
+class, adding a shape or a call fact are buttons too: Studio writes the Java, builds, and puts every file back if the
+build fails.
+
+**Try in a bot…** picks one of your bots that uses this plugin, switches it to your local build and reloads it after
+each change, so you see the new blocks at once; **Leave the try** puts the bot back as it was. **Versions…** saves
+and publishes the plugin as the Versions tab does for a bot, and **Assistant…** opens your AI tool (Claude Code,
+Codex, opencode or Gemini CLI) in the plugin's folder, where it may edit the files itself.
+
 ## 3. Try it in Studio
 
 Either let the command do it:
