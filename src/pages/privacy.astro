@@ -1,0 +1,70 @@
+---
+import Site from '../layouts/Site.astro';
+---
+
+<Site title="BotPilot privacy" description="What BotPilot shares with Firebase and the BotMaker relay, how long data stays, and how to delete your account.">
+  <article class="wrap">
+    <p class="eyebrow">Remote Pilot</p>
+    <h1>BotPilot privacy</h1>
+    <p class="lede">You can pair a phone with a QR code without creating an account.
+      Signing in lets you find your PCs and approve another phone.</p>
+    <p><a href="#delete">How to delete your account</a></p>
+
+    <h2>When you sign in</h2>
+    <p>Google’s Firebase Authentication stores your email address, account ID and the Google or GitHub
+      sign-in methods linked to your account. The BotMaker relay verifies your sign-in with a temporary
+      ID token. It uses the account ID to match your devices and PCs. Its account database does not
+      store your email or sign-in token.</p>
+    <p>Firebase keeps authentication data until deletion is requested. Google allows up to 180 days
+      for removal from live systems and backups. It also logs IP addresses to prevent abuse.
+      See <a href="https://firebase.google.com/support/privacy">Google’s Firebase privacy information</a>.</p>
+
+    <h2>When you connect to a PC</h2>
+    <p>On a relay connection, your phone and PC encrypt the screen, run details, questions, answers
+      and controls end to end. The relay sees connection addresses, timing and traffic volume.
+      When you use a browser, the relay also supplies the web app that handles your pairing.
+      The Android app includes its own copy.</p>
+    <p>If you use wake notifications, Firebase Cloud Messaging learns which phone receives a wake
+      and when. The question stays on your PC. The relay keeps a push token until it receives an
+      unregister request, Google reports the token invalid, or the PC record expires.</p>
+
+    <h2>What the relay keeps</h2>
+    <dl>
+      <dt>Account</dt>
+      <dd>Your account ID and creation and activity dates stay until you delete the account or
+        the relay clears it after 730 days of inactivity. This cleanup only affects the relay.</dd>
+      <dt>PCs</dt>
+      <dd>The relay keeps a PC ID, a hash of the PC’s secret and activity dates. An account adds a
+        PC name and owner ID. Removing ownership clears both. PC records expire after 90 days offline.</dd>
+      <dt>Phones and approvals</dt>
+      <dd>The relay keeps a device ID, name, public key and activity dates until the device is removed,
+        you sign out on that phone or the relay account is cleared. An approval ends when either
+        the phone or the PC leaves the account.</dd>
+      <dt>Joining a PC</dt>
+      <dd>Pending requests expire after 10 minutes. Encrypted pairing messages stay until the phone
+        confirms receipt or they expire after 30 days.</dd>
+    </dl>
+
+    <h2 id="delete">Delete your account</h2>
+    <ol>
+      <li>In BotPilot, return to <strong>My PCs</strong> and open <strong>Devices</strong>.</li>
+      <li>Choose <strong>Delete account</strong>, confirm, then sign in again with the same account.</li>
+      <li>Wait for confirmation. If Firebase deletion fails, sign in again and repeat these steps.</li>
+    </ol>
+    <p>The relay clears your account, device registrations, approvals and pending pairings and releases
+      your PCs. Each PC changes its pairing credentials when it next connects. BotPilot then requests
+      deletion of your Firebase user. Your Google or GitHub account stays open.</p>
+    <p>To remove just one phone, choose <strong>Remove</strong> beside it in Devices.
+      <strong>Sign out</strong> removes this phone and clears its account pairings while keeping
+      pairings saved by QR.</p>
+  </article>
+</Site>
+
+<style>
+  article.wrap { max-width: 760px; padding-block: 4rem; font-size: 1.125rem; }
+  h2 { margin-top: 2em; scroll-margin-top: 6rem; }
+  dt { font-weight: 600; margin-top: 1.2em; }
+  dd { margin: .25em 0; }
+  li + li { margin-top: .5em; }
+  a { color: var(--accent-text); text-underline-offset: .2em; }
+</style>
