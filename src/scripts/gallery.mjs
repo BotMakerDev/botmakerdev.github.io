@@ -8,6 +8,7 @@
 import { CATALOG_URL, PLATFORM_LABEL, RANK_LABEL, readCatalog } from '../lib/catalog-read.mjs';
 import { el } from './dom.mjs';
 import { sendButton } from './send-to-pc.mjs';
+import { ownerOf, publisherPath } from '../lib/publishers.mjs';
 
 /**
  * A row's `icon` is its icon.png's address, shown over its `letter`; a plugin's `page` is the one the build made for
@@ -165,17 +166,21 @@ export function mergeLive(built, live, pages = new Set(built.filter((row) => row
  *
  * @param {Document} doc
  * @param {Row} row
- * @param {{send?: boolean}} options
+ * @param {{send?: boolean, publishers?: Set<string>}} options `publishers`: the logins (lower case) the build made a
+ *   page for, whose rows link it
  */
-export function renderRow(doc, row, { send = false } = {}) {
+export function renderRow(doc, row, { send = false, publishers = new Set() } = {}) {
   const name = row.page ? el(doc, 'a', { href: row.page }, row.name) : row.name;
   const main = el(doc, 'div', { class: 'gmain' });
   // The letter is under the picture: a row with no icon.png (a 404, alt="") shows the letter, with no script.
   const icon = el(doc, 'span', { class: 'gicon', 'aria-hidden': 'true' }, row.letter ?? '?');
   if (row.icon) icon.append(el(doc, 'img', { src: row.icon, alt: '', width: '44', height: '44', loading: 'lazy' }));
   main.append(icon);
+  const owner = ownerOf(row.repo);
   main.append(el(doc, 'p', { class: 'gname' }, el(doc, 'b', {}, name), ' ',
-    el(doc, 'span', { class: 'kind' }, row.kind === 'bot' ? 'Bot' : 'Plugin')));
+    el(doc, 'span', { class: 'kind' }, row.kind === 'bot' ? 'Bot' : 'Plugin'),
+    ...(publishers.has(owner.toLowerCase())
+      ? [' ', el(doc, 'span', { class: 'gby' }, 'by ', el(doc, 'a', { href: publisherPath(owner) }, owner))] : [])));
   if (row.description) main.append(el(doc, 'p', { class: 'd' }, row.description));
   if (row.forkOf) {
     main.append(el(doc, 'p', { class: 'note' }, 'based on ', el(doc, 'a', { href: repoUrl(row.forkOf) }, row.forkOf)));
@@ -213,6 +218,7 @@ export function mount(root, { send = false, drawn = () => {} } = {}) {
   const list = $('list');
   const built = JSON.parse(root.dataset.rows);
   const pages = new Set(JSON.parse(root.dataset.pages));
+  const publishers = new Set(JSON.parse(root.dataset.publishers ?? '[]'));
   // A restored page (back button) may bring the search box back filled.
   const filter = { query: $('search').value, kind: 'all' };
   let rows = built;
@@ -225,7 +231,7 @@ export function mount(root, { send = false, drawn = () => {} } = {}) {
     const bots = rows.filter((row) => row.kind === 'bot').length;
     // "No bots yet" answers an unfiltered look at the bots; a search that finds nothing says so instead.
     const noBots = ok && bots === 0 && filter.kind !== 'plugins' && !filter.query.trim();
-    list.replaceChildren(...shown.map((row) => renderRow(document, row, { send })));
+    list.replaceChildren(...shown.map((row) => renderRow(document, row, { send, publishers })));
     for (const line of list.querySelectorAll('[data-missed]')) line.hidden = !missed.has(line.dataset.missed);
     list.hidden = !ok || shown.length === 0;
     $('unreadable').hidden = ok;

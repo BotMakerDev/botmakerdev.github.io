@@ -4,11 +4,12 @@
 // this build shows. The rows below are the same markup as its renderRow.
 import Site from '../layouts/Site.astro';
 import AccountHead from '../components/AccountHead.astro';
-import { RANK_LABEL, loadCatalog, withFiles } from '../lib/catalog.mjs';
+import GalleryRow from '../components/GalleryRow.astro';
+import { loadCatalog, withFiles } from '../lib/catalog.mjs';
 import { configured } from '../lib/account/firebase.mjs';
-import { SEND_LABEL } from '../scripts/send-to-pc.mjs';
+import { publishersOf } from '../lib/publishers.mjs';
 import { WRITTEN } from '../lib/written.mjs';
-import { GONE, INSTALL, downloadLabel, factsLine, openLink, toRows } from '../scripts/gallery.mjs';
+import { toRows } from '../scripts/gallery.mjs';
 import { GUIDES } from '../lib/nav.mjs';
 
 // Each bot's .bmk and each entry's icon are looked up, so a card offers only a file that is there.
@@ -26,7 +27,7 @@ const raw = 'https://raw.githubusercontent.com';
 <Site title="Gallery" description="Every published BotMaker bot and plugin, read from the catalog.">
   <AccountHead slot="head" connect={[raw]} img={[raw]} />
   <section class="first last" data-gallery data-rows={JSON.stringify(rows)} data-pages={JSON.stringify([...pages])}
-           data-ok={String(catalog.ok)}>
+           data-publishers={JSON.stringify([...publishersOf(catalog).keys()])} data-ok={String(catalog.ok)}>
     <div class="wrap">
       <p class="eyebrow">Gallery · read from the catalog</p>
       <h1>Start from<br /><em>someone's program.</em></h1>
@@ -56,28 +57,7 @@ const raw = 'https://raw.githubusercontent.com';
       </div>
 
       <ul class="glist" data-list hidden={rows.length === 0}>
-        {rows.map((row) => (
-          <li class="grow">
-            <div class="gmain">
-              <span class="gicon" aria-hidden="true">{row.letter}{row.icon && <img src={row.icon} alt="" width="44" height="44" loading="lazy" />}</span>
-              <p class="gname"><b>{row.page ? <a href={row.page}>{row.name}</a> : row.name}</b> <span class="kind">{row.kind === 'bot' ? 'Bot' : 'Plugin'}</span></p>
-              {row.description && <p class="d">{row.description}</p>}
-              {row.forkOf && <p class="note">based on <a href={`https://github.com/${row.forkOf}`}>{row.forkOf}</a></p>}
-              {factsLine(row) && <p class="note gfacts">{factsLine(row)}</p>}
-              {row.download ? (
-                <>
-                  <p class="gget"><a class="btn sm primary" href={openLink(row.repo)} data-open={row.repo}>Open in Studio</a> {send && <><button type="button" class="btn sm" data-send={row.repo}>{SEND_LABEL}</button> </>}<a class="gfile" href={row.download}>{downloadLabel(row)}</a> <span class="note" data-missed={row.repo} hidden>Didn't open? <a href={INSTALL}>Install BotMaker Studio</a></span></p>
-                  {send && <div class="gsend" data-send-panel={row.repo} hidden></div>}
-                  <p class="note gneeds">Needs <a href={INSTALL}>BotMaker Studio</a></p>
-                </>
-              ) : row.gone && <p class="note">{GONE}</p>}
-            </div>
-            <span class="tag">{row.tag}</span>
-            <span class={`rank ${row.rank}`}>{RANK_LABEL[row.rank]}</span>
-            <span class="stars"><span aria-hidden="true">★ </span>{row.stars}<span class="vh">{row.stars === 1 ? ' star' : ' stars'}</span></span>
-            <a class="btn sm" href={`https://github.com/${row.repo}`}>Repository</a>
-          </li>
-        ))}
+        {rows.map((row) => <GalleryRow row={row} send={send} />)}
       </ul>
 
       <p class="note" data-none hidden>Nothing matches. Try another word, or All.</p>
@@ -97,22 +77,10 @@ const raw = 'https://raw.githubusercontent.com';
 <script>
   import { mount } from '../scripts/gallery.mjs';
   import { mountSend } from '../scripts/send-to-pc.mjs';
-  import { configured, currentUser, idToken } from '../lib/account/firebase.mjs';
-  import { AccountConnection, followVisibility } from '../lib/account/relay.mjs';
+  import { configured } from '../lib/account/firebase.mjs';
+  import { pageAccount } from '../lib/account/page-account.mjs';
 
-  // One socket for the page, opened by the first Send and kept only while the page is visible.
-  let connection: AccountConnection | null = null;
-  const account = {
-    signedIn: async () => Boolean(await currentUser()),
-    async connection() {
-      if (!connection) {
-        connection = new AccountConnection({ getToken: (fresh) => idToken(fresh) });
-        followVisibility(connection, document);
-      }
-      if (!connection.socket) await connection.open();
-      return connection;
-    },
-  };
+  const account = pageAccount();
 
   const root = document.querySelector('[data-gallery]');
   if (root instanceof HTMLElement) {

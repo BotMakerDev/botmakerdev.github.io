@@ -2,10 +2,14 @@
 import Site from '../layouts/Site.astro';
 import AccountHead from '../components/AccountHead.astro';
 import { REMOVE_WARNING } from '../lib/account/relay.mjs';
+import { GUIDES } from '../lib/nav.mjs';
+
+// The live catalog, for Your listings.
+const raw = 'https://raw.githubusercontent.com';
 ---
 
 <Site title="Your account" description="Your BotMaker account: your PCs, your phones, and deleting the account.">
-  <AccountHead slot="head" />
+  <AccountHead slot="head" connect={[raw]} />
   <article class="wrap account" data-account>
     <p class="eyebrow">Account</p>
 
@@ -54,7 +58,21 @@ import { REMOVE_WARNING } from '../lib/account/relay.mjs';
       <p class="note" data-devices-empty hidden>No phone is on this account yet.</p>
       <p class="note">{REMOVE_WARNING}</p>
 
-      <div data-listings></div>
+      <div class="title-row">
+        <h2>Your listings</h2>
+        <a class="note" data-public-page hidden>Your public page</a>
+      </div>
+      <div class="box link-box" data-link-box hidden>
+        <p>Your bots and plugins in the catalog belong to your GitHub account. Link it to see them here. You stay the
+          same account.</p>
+        <button class="btn primary" type="button" data-link-github>Link GitHub</button>
+      </div>
+      <p class="note" data-listings-who hidden></p>
+      <ul class="rows" data-listings aria-live="polite"></ul>
+      <p class="note" data-listings-empty hidden>Nothing of yours is in the catalog yet. <a href={GUIDES.publishBot}>How
+        to publish</a></p>
+      <p class="note problem" data-listings-problem role="alert" hidden></p>
+      <p class="note">Linking does not let the website publish: publishing stays in Studio and the botmaker command.</p>
 
       <h2 class="danger-title">Delete account</h2>
       <p>Your PCs become unowned and change their keys; your phones lose them. Listings in the catalog stay.</p>
@@ -90,6 +108,11 @@ import { REMOVE_WARNING } from '../lib/account/relay.mjs';
   .btn.danger { background: #a12b16; border-color: #a12b16; color: #fff; }
   .btn.danger:hover { color: #fff; filter: brightness(1.08); }
   .problem { color: var(--accent-text); }
+  .link-box { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 12px 0; }
+  .link-box p { flex: 1 1 260px; margin: 0; }
+  .rows :global(.chip) { padding: 4px 10px; border: 2px solid var(--line); font-size: 13px; font-weight: 600;
+    color: var(--fg); text-decoration: none; }
+  .rows :global(.chip.waiting) { border-color: var(--accent); }
   dialog { max-width: 480px; color: var(--fg); }
   dialog::backdrop { background: rgba(29, 27, 23, 0.55); }
 </style>
@@ -97,8 +120,11 @@ import { REMOVE_WARNING } from '../lib/account/relay.mjs';
 <script>
   import { AccountConnection, REMOVE_WARNING, followVisibility } from '../lib/account/relay.mjs';
   import {
-    configured, deleteFirebaseUser, idToken, providersOf, reauthenticate, signIn, signOut, watchUser,
+    configured, currentUser, deleteFirebaseUser, idToken, linkGitHub, providersOf, reauthenticate, signIn, signOut,
+    watchUser,
   } from '../lib/account/firebase.mjs';
+  import { RANK_LABEL } from '../lib/catalog-read.mjs';
+  import { publisherPath, yourListings } from '../lib/publishers.mjs';
 
   const root = document.querySelector('[data-account]');
   const $ = (name) => root.querySelector(`[data-${name}]`);
@@ -168,10 +194,54 @@ import { REMOVE_WARNING } from '../lib/account/relay.mjs';
     $('devices-empty').hidden = devices.length > 0;
   }
 
+  // Your listings: the catalog entries of the linked GitHub account, and its open catalog pull requests.
+  async function drawListings(user) {
+    for (const name of ['link-box', 'listings-who', 'listings-empty', 'public-page']) $(name).hidden = true;
+    $('listings').replaceChildren();
+    say($('listings-problem'), '');
+    try {
+      const listed = await yourListings(user);
+      if (listed.kind === 'link') {
+        $('link-box').hidden = false;
+        return;
+      }
+      const rank = listed.publisher ? ` Rank: ${RANK_LABEL[listed.publisher.rank]}.` : '';
+      say($('listings-who'), `From the catalog, for GitHub user ${listed.login}.${rank}`);
+      if (listed.publisher) {
+        $('public-page').href = publisherPath(listed.publisher.login);
+        $('public-page').hidden = false;
+      }
+      $('listings').replaceChildren(...listed.rows.map((r) => {
+        const label = document.createElement('div');
+        label.className = 'grow';
+        label.append(text('strong', r.name), text('div', r.detail, 'state'));
+        const chip = text('a', r.state, r.waiting ? 'chip waiting' : 'chip');
+        chip.href = r.href;
+        return row(label, chip);
+      }));
+      $('listings-empty').hidden = listed.rows.length > 0;
+    } catch (e) {
+      say($('listings-problem'), `Your listings could not be read: ${e.message}`);
+    }
+  }
+
+  $('link-github').addEventListener('click', async () => {
+    say($('listings-problem'), '');
+    try {
+      await linkGitHub();
+      drawListings(await currentUser());
+    } catch (e) {
+      say($('listings-problem'), e.code === 'auth/credential-already-in-use'
+        ? 'That GitHub account is already another BotMaker account: sign in with GitHub to use that one.'
+        : `GitHub was not linked: ${e.message}`);
+    }
+  });
+
   async function signedIn(user) {
     const methods = providersOf(user).map((p) => (p === 'github' ? 'GitHub' : p === 'google' ? 'Google' : p));
     $('who').textContent = `Signed in with ${methods.join(' and ')}${user.email ? ` · ${user.email}` : ''}`;
     show('signed-in');
+    drawListings(user);
     connection?.close();
     connection = new AccountConnection({ getToken: (fresh) => idToken(fresh) });
     connection.onClosed = (reason) => {

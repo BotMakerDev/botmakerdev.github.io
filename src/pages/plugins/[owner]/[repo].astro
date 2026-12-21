@@ -8,6 +8,7 @@ import Figure from '../../../components/Figure.astro';
 import { RANK_LABEL, loadCatalog, withFiles } from '../../../lib/catalog.mjs';
 import { WRITTEN } from '../../../lib/written.mjs';
 import { letterOf } from '../../../scripts/gallery.mjs';
+import { ownerOf, publisherPath } from '../../../lib/publishers.mjs';
 
 export async function getStaticPaths() {
   const catalog = await withFiles(await loadCatalog());
@@ -43,7 +44,7 @@ const features = front?.features ?? [];
       <div class="ctas">
         <a class="btn" href={`https://github.com/${repo}`}>Repository</a>
         <span class="note">
-          {plugin ? `${RANK_LABEL[plugin.rank]} plugin · ${plugin.newest.tag} · ` : ''}add it in a project's Plugins &amp; Libraries
+          {plugin && <>{RANK_LABEL[plugin.rank]} plugin by <a href={publisherPath(ownerOf(repo))}>{ownerOf(repo)}</a> · {plugin.newest.tag} · </>}add it in a project's Plugins &amp; Libraries
         </span>
       </div>
       {Content && <div class="prose"><Content /></div>}

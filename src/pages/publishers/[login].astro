@@ -1,0 +1,87 @@
+---
+// One page per publisher, at /publishers/<login>/: the bots and plugins whose repository the login owns, built from
+// the catalog with the gallery's rows (plan 2026-12-21-website-account.md phase 7, mockup A). Public, no sign-in, no
+// relay call; a bot's row still offers Send to my PC.
+import Site from '../../layouts/Site.astro';
+import AccountHead from '../../components/AccountHead.astro';
+import GalleryRow from '../../components/GalleryRow.astro';
+import { loadCatalog, withFiles } from '../../lib/catalog.mjs';
+import { configured } from '../../lib/account/firebase.mjs';
+import { avatarUrl, countsLine, publishersOf } from '../../lib/publishers.mjs';
+import { WRITTEN } from '../../lib/written.mjs';
+import { letterOf, toRows } from '../../scripts/gallery.mjs';
+
+export async function getStaticPaths() {
+  const catalog = await withFiles(await loadCatalog());
+  const pages = new Set([...WRITTEN.keys(), ...(catalog.ok ? catalog.plugins.map((plugin) => plugin.repo) : [])]);
+  return [...publishersOf(catalog).values()].map((publisher) => {
+    const rows = toRows({ ok: true, bots: publisher.bots, plugins: publisher.plugins }, pages);
+    return {
+      params: { login: publisher.login },
+      props: { publisher, bots: rows.filter((r) => r.kind === 'bot'), plugins: rows.filter((r) => r.kind === 'plugin') },
+    };
+  });
+}
+
+const { publisher, bots, plugins } = Astro.props;
+const send = configured();
+const raw = 'https://raw.githubusercontent.com';
+---
+
+<Site title={publisher.login} description={`Bots and plugins published by ${publisher.login} in the BotMaker catalog.`}>
+  <AccountHead slot="head" connect={[raw]} img={[raw]} />
+  <section class="first last" data-publisher>
+    <div class="wrap">
+      <div class="phead">
+        <span class="gicon pavatar" aria-hidden="true">{letterOf(publisher.login)}<img src={avatarUrl(publisher.login)} alt="" width="88" height="88" /></span>
+        <div>
+          <p class="eyebrow"><a href="/gallery/">Gallery</a> / Publisher</p>
+          <h1>{publisher.login}</h1>
+          <p class="note">{countsLine(publisher)} · <a href={`https://github.com/${publisher.login}`}>on GitHub</a></p>
+        </div>
+      </div>
+
+      {bots.length > 0 && (
+        <>
+          <h2>Bots</h2>
+          <ul class="glist" data-list>{bots.map((row) => <GalleryRow row={row} send={send} by={false} />)}</ul>
+        </>
+      )}
+      {plugins.length > 0 && (
+        <>
+          <h2>Plugins</h2>
+          <ul class="glist" data-list>{plugins.map((row) => <GalleryRow row={row} by={false} />)}</ul>
+        </>
+      )}
+    </div>
+  </section>
+</Site>
+
+<style>
+  .phead { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-bottom: 24px; }
+  .pavatar { width: 88px; height: 88px; font-size: 40px; }
+  .pavatar img { width: 88px; height: 88px; }
+  h2 { margin-top: 32px; }
+</style>
+
+<script>
+  import { mountSend } from '../../scripts/send-to-pc.mjs';
+  import { watchOpen } from '../../scripts/gallery.mjs';
+  import { configured } from '../../lib/account/firebase.mjs';
+  import { pageAccount } from '../../lib/account/page-account.mjs';
+
+  const account = pageAccount();
+
+  for (const list of document.querySelectorAll('[data-publisher] [data-list]')) {
+    if (!(list instanceof HTMLElement)) continue;
+    if (configured()) mountSend(list, account);
+    // Open in Studio says when nothing took the link, as in the gallery.
+    list.addEventListener('click', (event) => {
+      const link = event.target instanceof Element ? event.target.closest('[data-open]') : null;
+      if (!(link instanceof HTMLElement)) return;
+      const missed = [...list.querySelectorAll('[data-missed]')]
+        .find((line) => line instanceof HTMLElement && line.dataset.missed === link.dataset.open);
+      if (missed instanceof HTMLElement) watchOpen(window, document, () => { missed.hidden = false; });
+    });
+  }
+</script>
