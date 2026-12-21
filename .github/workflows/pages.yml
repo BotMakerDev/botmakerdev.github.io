@@ -45,6 +45,11 @@ jobs:
       # A fetch that fails fails the build: nothing deploys and the site already published stays.
       - name: Build the site
         run: npm run build
+        # Firebase's web config (botmaker-pilot), the same Actions variables as the relay's: without them the account
+        # page says sign-in is not set up.
+        env:
+          PUBLIC_FIREBASE_API_KEY: ${{ vars.PUBLIC_FIREBASE_API_KEY }}
+          PUBLIC_FIREBASE_APP_ID: ${{ vars.PUBLIC_FIREBASE_APP_ID }}
 
       - name: Check the build leaves the project sites' paths alone
         run: node --test test/reserved-paths.test.mjs

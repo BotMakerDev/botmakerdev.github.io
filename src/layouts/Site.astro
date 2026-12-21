@@ -29,6 +29,7 @@ const fullTitle = title ? `${title} — BotMaker` : 'BotMaker — snap blocks to
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <slot name="head" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

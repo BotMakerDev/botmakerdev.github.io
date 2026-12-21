@@ -62,4 +62,7 @@ export default defineConfig({
       },
     }),
   ],
+  // No script is inlined into a page: the account pages' Content-Security-Policy allows the site's own files and
+  // the theme boot by its hash only (src/components/AccountHead.astro).
+  vite: { build: { assetsInlineLimit: 0 } },
 });

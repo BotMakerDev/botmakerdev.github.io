@@ -45,7 +45,17 @@ import Site from '../layouts/Site.astro';
         confirms receipt or they expire after 30 days.</dd>
     </dl>
 
+    <h2 id="website">On the website</h2>
+    <p>The <a href="/account/">account page</a> signs you in with the same Firebase account. While the page is
+      open and visible, it asks the relay for your PCs’ names and whether they are online, and for your
+      phones’ names and when they were last seen. It can remove a phone, send a bot from the gallery to
+      one of your PCs, or delete your account. The browser never becomes one of your devices. The relay
+      stores nothing new for it. When you send a bot, it logs the PC and the time, never the bot. The
+      account pages load no analytics.</p>
+
     <h2 id="delete">Delete your account</h2>
+    <p>On the website, open <a href="/account/">your account</a>, choose <strong>Delete account</strong> and
+      sign in once more. In BotPilot:</p>
     <ol>
       <li>In BotPilot, return to <strong>My PCs</strong> and open <strong>Devices</strong>.</li>
       <li>Choose <strong>Delete account</strong>, confirm, then sign in again with the same account.</li>

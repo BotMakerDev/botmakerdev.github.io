@@ -19,7 +19,11 @@ mapfile -t pages < <(find "${DIST}" -name '*.html' | sort)
 # The pages' text without the bodies of their scripts: a script builds addresses from parts
 # (`https://github.com/${repo}`), which are not addresses, and the one whole address in one, the catalog's, is
 # fetched by the build itself. The opening tags stay, so a script's src is still checked.
-page_text() { perl -0777 -pe 's#(<script\b[^>]*>).*?</script>#$1</script>#gs' "${pages[@]}"; }
+# A Content-Security-Policy <meta> names hosts the page may reach, not addresses: it goes too.
+page_text() {
+  perl -0777 -pe 's#(<script\b[^>]*>).*?</script>#$1</script>#gs; s#<meta http-equiv="Content-Security-Policy"[^>]*>##g' \
+    "${pages[@]}"
+}
 
 # Both forms in one sweep: href="…" and a bare address inside a <pre><code> snippet.
 # An address inside an attribute's JSON (the gallery's data-rows) ends at its escaped quote.

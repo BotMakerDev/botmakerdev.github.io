@@ -1,0 +1,245 @@
+---
+import Site from '../layouts/Site.astro';
+import AccountHead from '../components/AccountHead.astro';
+import { REMOVE_WARNING } from '../lib/account/relay.mjs';
+---
+
+<Site title="Your account" description="Your BotMaker account: your PCs, your phones, and deleting the account.">
+  <AccountHead slot="head" />
+  <article class="wrap account" data-account>
+    <p class="eyebrow">Account</p>
+
+    <section data-when="loading">
+      <h1>Your BotMaker account</h1>
+      <p class="lede">Checking whether you are signed in…</p>
+    </section>
+
+    <section data-when="unconfigured" hidden>
+      <h1>Your BotMaker account</h1>
+      <p class="lede">Sign-in is not set up on this copy of the website.</p>
+    </section>
+
+    <section data-when="signed-out" hidden class="signed-out">
+      <div>
+        <h1>Your BotMaker account</h1>
+        <p class="lede">The same account as Studio and the BotPilot app. Sign in to see your PCs, remove a phone,
+          send a bot from the gallery to a PC, or delete the account.</p>
+        <p class="note">This browser never becomes one of your devices. <a href="/privacy/#website">What the
+          website reads</a></p>
+      </div>
+      <div class="box sign-in">
+        <button class="btn primary" type="button" data-sign-in="google">Sign in with Google</button>
+        <button class="btn" type="button" data-sign-in="github">Sign in with GitHub</button>
+        <p class="note">Sign in with GitHub if you publish bots: your listings show here too.</p>
+        <p class="note problem" data-problem role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section data-when="signed-in" hidden>
+      <div class="title-row">
+        <div>
+          <h1>Your account</h1>
+          <p class="note" data-who></p>
+        </div>
+        <button class="btn" type="button" data-sign-out>Sign out</button>
+      </div>
+      <p class="note problem" data-relay-problem role="alert" hidden></p>
+
+      <h2>PCs</h2>
+      <ul class="rows" data-pcs aria-live="polite"></ul>
+      <p class="note" data-pcs-empty hidden>No PC is on this account yet. In Studio, open Remote Pilot and sign in.</p>
+
+      <h2>Devices</h2>
+      <ul class="rows" data-devices aria-live="polite"></ul>
+      <p class="note" data-devices-empty hidden>No phone is on this account yet.</p>
+      <p class="note">{REMOVE_WARNING}</p>
+
+      <div data-listings></div>
+
+      <h2 class="danger-title">Delete account</h2>
+      <p>Your PCs become unowned and change their keys; your phones lose them. Listings in the catalog stay.</p>
+      <button class="btn danger" type="button" data-delete>Delete account…</button>
+    </section>
+
+    <dialog class="box" data-delete-dialog aria-labelledby="delete-title">
+      <h2 id="delete-title">Delete your BotMaker account?</h2>
+      <ul data-delete-list></ul>
+      <p class="note">To be sure it is you, sign in once more first.</p>
+      <p class="note problem" data-delete-problem role="alert" hidden></p>
+      <div class="ctas">
+        <button class="btn" type="button" data-keep>Keep my account</button>
+        <button class="btn danger" type="button" data-confirm-delete>Sign in and delete</button>
+      </div>
+    </dialog>
+  </article>
+</Site>
+
+<style>
+  .account h2 { margin-top: 40px; }
+  .signed-out { display: flex; flex-wrap: wrap; gap: 40px; align-items: center; }
+  .signed-out > div:first-child { flex: 1 1 380px; }
+  .box { background: var(--card, var(--bg)); border: 2px solid var(--line); padding: 24px; }
+  .sign-in { flex: 1 1 300px; max-width: 400px; display: flex; flex-direction: column; gap: 12px; }
+  .sign-in .btn { justify-content: center; min-height: 48px; }
+  .title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+  .rows { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-direction: column; gap: 10px; }
+  .rows :global(li) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px;
+    border: 2px solid var(--line); }
+  .rows :global(.grow) { flex: 1 1 200px; }
+  .rows :global(.state) { color: var(--muted); font-size: 14px; }
+  .btn.danger { background: #a12b16; border-color: #a12b16; color: #fff; }
+  .btn.danger:hover { color: #fff; filter: brightness(1.08); }
+  .problem { color: var(--accent-text); }
+  dialog { max-width: 480px; color: var(--fg); }
+  dialog::backdrop { background: rgba(29, 27, 23, 0.55); }
+</style>
+
+<script>
+  import { AccountConnection, REMOVE_WARNING, followVisibility } from '../lib/account/relay.mjs';
+  import {
+    configured, deleteFirebaseUser, idToken, providersOf, reauthenticate, signIn, signOut, watchUser,
+  } from '../lib/account/firebase.mjs';
+
+  const root = document.querySelector('[data-account]');
+  const $ = (name) => root.querySelector(`[data-${name}]`);
+  const show = (state) => {
+    for (const section of root.querySelectorAll('[data-when]')) section.hidden = section.dataset.when !== state;
+  };
+  const say = (el, text) => {
+    el.textContent = text;
+    el.hidden = !text;
+  };
+  const when = (iso) => {
+    const at = new Date(iso);
+    return Number.isNaN(at.getTime()) ? '' : at.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  };
+  const row = (...children) => {
+    const li = document.createElement('li');
+    li.append(...children);
+    return li;
+  };
+  const text = (tag, value, className) => {
+    const el = document.createElement(tag);
+    el.textContent = value;
+    if (className) el.className = className;
+    return el;
+  };
+
+  let connection = null;
+  let names = { pcs: [], devices: [] };
+
+  async function draw() {
+    try {
+      const [pcs, devices] = [await connection.pcs(), await connection.devices()];
+      names = { pcs: pcs.map((p) => p.name || 'Unnamed PC'), devices: devices.map((d) => d.name) };
+      $('pcs').replaceChildren(...pcs.map((pc) => row(
+        text('strong', pc.name || 'Unnamed PC', 'grow'),
+        text('span', pc.online ? '● Online' : '○ Offline', 'state'),
+      )));
+      $('pcs-empty').hidden = pcs.length > 0;
+      drawDevices(devices);
+      say($('relay-problem'), '');
+    } catch (e) {
+      say($('relay-problem'), `Your PCs and phones could not be listed: ${e.message}`);
+    }
+  }
+
+  function drawDevices(devices) {
+    $('devices').replaceChildren(...devices.map((device) => {
+      const remove = text('button', 'Remove', 'btn');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', `Remove ${device.name}`);
+      remove.addEventListener('click', async () => {
+        if (!confirm(`Remove ${device.name}? ${REMOVE_WARNING}`)) return;
+        remove.disabled = true;
+        try {
+          drawDevices(await connection.removeDevice(device.deviceId));
+        } catch (e) {
+          remove.disabled = false;
+          say($('relay-problem'), `${device.name} could not be removed: ${e.reason ?? e.message}`);
+        }
+      });
+      const seen = when(device.lastSeen);
+      const label = document.createElement('div');
+      label.className = 'grow';
+      label.append(text('strong', device.name), text('div', seen ? `Seen ${seen}` : '', 'state'));
+      return row(label, remove);
+    }));
+    $('devices-empty').hidden = devices.length > 0;
+  }
+
+  async function signedIn(user) {
+    const methods = providersOf(user).map((p) => (p === 'github' ? 'GitHub' : p === 'google' ? 'Google' : p));
+    $('who').textContent = `Signed in with ${methods.join(' and ')}${user.email ? ` · ${user.email}` : ''}`;
+    show('signed-in');
+    connection?.close();
+    connection = new AccountConnection({ getToken: (fresh) => idToken(fresh) });
+    connection.onClosed = (reason) => {
+      if (reason && document.visibilityState === 'visible') say($('relay-problem'), `The relay closed the connection: ${reason}`);
+    };
+    followVisibility(connection, document, draw);
+    try {
+      await connection.open();
+      await draw();
+    } catch (e) {
+      say($('relay-problem'), e.message);
+    }
+  }
+
+  if (!configured()) {
+    show('unconfigured');
+  } else {
+    watchUser((user) => {
+      if (user) {
+        signedIn(user);
+      } else {
+        connection?.close();
+        connection = null;
+        show('signed-out');
+      }
+    });
+  }
+
+  for (const button of root.querySelectorAll('[data-sign-in]')) {
+    button.addEventListener('click', async () => {
+      say($('problem'), '');
+      try {
+        await signIn(button.dataset.signIn);
+      } catch (e) {
+        say($('problem'), e.code === 'auth/account-exists-with-different-credential'
+          ? 'This email already has an account with the other sign-in method: use that one.'
+          : `Sign-in did not finish: ${e.message}`);
+      }
+    });
+  }
+
+  $('sign-out').addEventListener('click', () => signOut());
+
+  const dialog = $('delete-dialog');
+  $('delete').addEventListener('click', () => {
+    const items = [
+      names.pcs.length ? `${names.pcs.join(', ')} become unowned and change their keys.` : '',
+      names.devices.length ? `${names.devices.join(', ')} lose your PCs.` : '',
+      'Your catalog listings stay; they belong to your GitHub account.',
+    ].filter(Boolean);
+    $('delete-list').replaceChildren(...items.map((item) => text('li', item)));
+    say($('delete-problem'), '');
+    dialog.showModal();
+  });
+  $('keep').addEventListener('click', () => dialog.close());
+  $('confirm-delete').addEventListener('click', async () => {
+    say($('delete-problem'), '');
+    try {
+      await reauthenticate();
+      await connection.refresh();
+      await connection.deleteAccount();
+      connection = null;
+      await deleteFirebaseUser();
+      dialog.close();
+    } catch (e) {
+      say($('delete-problem'), e.reason === 'sign-in-again'
+        ? 'The sign-in was not fresh enough: try again.'
+        : `The account was not deleted: ${e.message}`);
+    }
+  });
+</script>

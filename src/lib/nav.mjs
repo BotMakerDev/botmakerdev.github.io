@@ -7,6 +7,7 @@ export const SECTIONS = [
   { href: '/docs/', label: 'Docs' },
   { href: '/plugins/', label: 'Plugins' },
   { href: '/gallery/', label: 'Gallery' },
+  { href: '/account/', label: 'Account' },
 ];
 
 // The header's GitHub button: Studio's repository, the app the site is about (2026-10-24, the user's call).
