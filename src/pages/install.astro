@@ -218,7 +218,7 @@ const systems = [
   <section id="tools">
     <div class="wrap">
       <h2>The other tools</h2>
-      <p class="lede">For publishing from a terminal, for maintainers, and for watching a run from a phone.</p>
+      <p class="lede">For publishing from a terminal, and for watching a run from a phone.</p>
       <div class="cards">
         {others.map((tool) => (
           <article class="card">
@@ -273,8 +273,8 @@ const systems = [
       <p class="note">
         Upgrading is your package manager's job from here: <code>sudo dnf upgrade</code>,
         or <code>{'sudo apt-get update && sudo apt-get upgrade'}</code>{studioOnAur && <> (<code>yay -Syu</code> on Arch)</>}. These repositories carry the latest release only;
-        every older version stays on its repository's Releases page. The Android apps are not here: a phone
-        installs them from the cards above.
+        every older version stays on its repository's Releases page. The Android app is not here: a phone
+        installs it from the card above.
       </p>
       <p class="note">Versions on this page are read from each repository's latest release when the site is built.</p>
     </div>

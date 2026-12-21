@@ -2,6 +2,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Any `display` a class sets beats the browser's own rule for `hidden`, so what a script hides would stay on screen. */
+[hidden] { display: none !important; }
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
@@ -116,7 +119,6 @@ section.first { padding-top: 64px; }
 /* ---------- install ---------- */
 
 .systems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 36px; }
-.systems[hidden] { display: none; }
 .systems [role='tab'] {
   display: grid;
   gap: 4px;
@@ -200,7 +202,6 @@ section.first { padding-top: 64px; }
 }
 .editor .file { margin-right: auto; }
 .editor .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.editor .controls[hidden] { display: none; }
 .toggle {
   display: inline-flex;
   gap: 6px;
@@ -301,7 +302,6 @@ select.chip { cursor: pointer; }
 .java .st { color: var(--st); }
 
 .game { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-left: 1px solid var(--line-soft); }
-.game[hidden] { display: none; }
 .game .note { margin: 0; }
 .scene {
   position: relative;
@@ -516,7 +516,6 @@ section.last { border-bottom: 0; }
   color: var(--fg);
   font: inherit;
 }
-.gfilters[hidden] { display: none; }
 .kinds { display: flex; gap: 8px; }
 .pill {
   border: 1px solid var(--line);
@@ -567,7 +566,6 @@ section.last { border-bottom: 0; }
 .gget .note { margin: 0; }
 .gfile { font-size: 13px; }
 .gsend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; }
-.gsend[hidden] { display: none; }
 .gsend .note { margin: 0; }
 .gneeds { margin: 4px 0 0; font-size: 12px; }
 .stars { font: 13px var(--font-mono); color: var(--muted); }

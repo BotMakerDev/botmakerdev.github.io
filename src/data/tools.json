@@ -48,29 +48,10 @@
       "also": "No install at all: `jbang botmaker@BotMakerDev`."
     },
     {
-      "repo": "botmaker-dashboard",
-      "name": "BotMaker Dashboard",
-      "blurb": "The maintainer's window: module pins, release history, the Release tab, the catalog.",
-      "package": "botmaker-dashboard"
-    },
-    {
-      "repo": "pocketclaude",
-      "name": "pocketclaude",
-      "blurb": "Claude Code from your phone: serves the tmux session `claude` over WebSocket, on the Tailscale address only.",
-      "package": "pocketclaude"
-    },
-    {
       "repo": "botmaker-pilot",
       "name": "BotPilot (Android)",
       "blurb": "The phone app for the SDK's Remote Pilot: pair by QR, watch the run, take over.",
       "asset": "botpilot.apk",
-      "site": false
-    },
-    {
-      "repo": "botmaker-remote",
-      "name": "BotMaker Remote (Android)",
-      "blurb": "The phone client for Remote Server: session list, terminal, quick replies, notifications.",
-      "asset": "botmaker-remote.apk",
       "site": false
     }
   ]

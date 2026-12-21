@@ -26,7 +26,7 @@ repository, the AppImage in place, the MSI, the `.app` from the dmg — and chec
 checksums first.
 
 Studio bundles its own Java and JavaFX, so there is nothing else to install. The same page lists the other tools:
-the `botmaker` command, the dashboard, and the phone apps.
+the `botmaker` command and the phone app.
 
 ## Use BotMaker from Claude Code
 
