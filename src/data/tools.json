@@ -48,7 +48,7 @@
       "also": "No install at all: `jbang botmaker@BotMakerDev`."
     },
     {
-      "repo": "botmaker-pilot",
+      "repo": "botmaker-app",
       "name": "BotPilot (Android)",
       "blurb": "The phone app for the SDK's Remote Pilot: pair by QR, watch the run, take over.",
       "asset": "botpilot.apk",
