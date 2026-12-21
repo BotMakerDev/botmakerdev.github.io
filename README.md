@@ -28,6 +28,17 @@ every push, daily at 06:17 UTC, and on demand (*Actions ▸ pages ▸ Run workfl
 when a release lands in a different repository. A failed fetch fails the job and deploys nothing, so the
 site already published — correct as of its own run — stays up.
 
+## Accounts
+
+`/account/`, the gallery's *Send to my PC* and each publisher's *Your listings* sign in with Firebase (project
+`botmaker-pilot`) and talk to the relay's account socket, `wss://pilot.botmakerhub.com/relay/account`
+(spec: the umbrella's `docs/superpowers/specs/2026-12-21-website-account-design.md`). The Firebase web config is
+public by design: the build reads `PUBLIC_FIREBASE_API_KEY` and `PUBLIC_FIREBASE_APP_ID`, which CI takes from the
+repository's Actions **variables** (not secrets). Without them the site builds with every account feature turned
+off. What protects the key is Firebase's *Authorized domains* (`botmakerdev.github.io`, `localhost`) and the
+relay's origin list. Each page's CSP is a meta tag (`src/components/AccountHead.astro`). Every check is local:
+`PUBLIC_FIREBASE_API_KEY=build-check npm run build` builds the account code without signing anyone in.
+
 ## Where the data comes from
 
 - `src/data/tools.json`: the tools `/install/` lists, the only file to edit when that changes.
