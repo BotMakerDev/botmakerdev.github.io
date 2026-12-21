@@ -5,15 +5,23 @@
 import { createHash } from 'node:crypto';
 import { bootScript } from '../lib/theme.mjs';
 
+interface Props {
+  /** More hosts a page reads from (the gallery's catalog) and shows pictures from (its icons). */
+  connect?: string[];
+  img?: string[];
+}
+const { connect = [], img = [] } = Astro.props;
+const more = (hosts: string[]) => hosts.map((host) => ` ${host}`).join('');
+
 const boot = `'sha256-${createHash('sha256').update(bootScript()).digest('base64')}'`;
 const csp = [
   "default-src 'self'",
   `script-src 'self' ${boot} https://apis.google.com https://www.gstatic.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://avatars.githubusercontent.com https://lh3.googleusercontent.com",
+  `img-src 'self' data: https://avatars.githubusercontent.com https://lh3.googleusercontent.com${more(img)}`,
   "font-src 'self'",
   "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com"
-    + ' https://www.googleapis.com wss://pilot.botmakerhub.com https://api.github.com',
+    + ` https://www.googleapis.com wss://pilot.botmakerhub.com https://api.github.com${more(connect)}`,
   'frame-src https://botmaker-pilot.firebaseapp.com https://accounts.google.com',
   "object-src 'none'",
   "base-uri 'self'",

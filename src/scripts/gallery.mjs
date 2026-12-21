@@ -6,6 +6,8 @@
 // wrote. A re-read that fails, for any reason, changes nothing on the page.
 
 import { CATALOG_URL, PLATFORM_LABEL, RANK_LABEL, readCatalog } from '../lib/catalog-read.mjs';
+import { el } from './dom.mjs';
+import { sendButton } from './send-to-pc.mjs';
 
 /**
  * A row's `icon` is its icon.png's address, shown over its `letter`; a plugin's `page` is the one the build made for
@@ -157,23 +159,15 @@ export function mergeLive(built, live, pages = new Set(built.filter((row) => row
   });
 }
 
-function el(doc, tag, attrs = {}, ...children) {
-  const node = doc.createElement(tag);
-  for (const [name, value] of Object.entries(attrs)) {
-    if (name === 'class') node.className = value;
-    else node.setAttribute(name, value);
-  }
-  node.append(...children);
-  return node;
-}
-
 /**
- * One row as an element; gallery.astro renders the same markup at build time.
+ * One row as an element; gallery.astro renders the same markup at build time. With `send`, a bot that can be opened
+ * also offers Send to my PC (a build that cannot sign in shows none).
  *
  * @param {Document} doc
  * @param {Row} row
+ * @param {{send?: boolean}} options
  */
-export function renderRow(doc, row) {
+export function renderRow(doc, row, { send = false } = {}) {
   const name = row.page ? el(doc, 'a', { href: row.page }, row.name) : row.name;
   const main = el(doc, 'div', { class: 'gmain' });
   // The letter is under the picture: a row with no icon.png (a 404, alt="") shows the letter, with no script.
@@ -192,9 +186,11 @@ export function renderRow(doc, row) {
     main.append(
       el(doc, 'p', { class: 'gget' },
         el(doc, 'a', { class: 'btn sm primary', href: openLink(row.repo), 'data-open': row.repo }, 'Open in Studio'), ' ',
+        ...(send ? [sendButton(doc, row.repo), ' '] : []),
         el(doc, 'a', { class: 'gfile', href: row.download }, downloadLabel(row)), ' ',
         el(doc, 'span', { class: 'note', 'data-missed': row.repo, hidden: '' },
           'Didn\'t open? ', el(doc, 'a', { href: INSTALL }, 'Install BotMaker Studio'))),
+      ...(send ? [el(doc, 'div', { class: 'gsend', 'data-send-panel': row.repo, hidden: '' })] : []),
       el(doc, 'p', { class: 'note gneeds' }, 'Needs ', el(doc, 'a', { href: INSTALL }, 'BotMaker Studio')));
   } else if (row.gone) {
     main.append(el(doc, 'p', { class: 'note' }, GONE));
@@ -208,8 +204,11 @@ export function renderRow(doc, row) {
     el(doc, 'a', { class: 'btn sm', href: repoUrl(row.repo) }, 'Repository'));
 }
 
-/** @param {HTMLElement} root the [data-gallery] section */
-export function mount(root) {
+/**
+ * @param {HTMLElement} root the [data-gallery] section
+ * @param {{send?: boolean, drawn?: () => void}} options `send` as renderRow's; `drawn` runs after each redraw
+ */
+export function mount(root, { send = false, drawn = () => {} } = {}) {
   const $ = (name) => root.querySelector(`[data-${name}]`);
   const list = $('list');
   const built = JSON.parse(root.dataset.rows);
@@ -226,7 +225,7 @@ export function mount(root) {
     const bots = rows.filter((row) => row.kind === 'bot').length;
     // "No bots yet" answers an unfiltered look at the bots; a search that finds nothing says so instead.
     const noBots = ok && bots === 0 && filter.kind !== 'plugins' && !filter.query.trim();
-    list.replaceChildren(...shown.map((row) => renderRow(document, row)));
+    list.replaceChildren(...shown.map((row) => renderRow(document, row, { send })));
     for (const line of list.querySelectorAll('[data-missed]')) line.hidden = !missed.has(line.dataset.missed);
     list.hidden = !ok || shown.length === 0;
     $('unreadable').hidden = ok;
@@ -234,6 +233,7 @@ export function mount(root) {
     $('nobots').hidden = !noBots;
     $('none').hidden = !ok || shown.length > 0 || noBots;
     $('count').textContent = ok ? `${shown.length} of ${rows.length} shown` : '';
+    drawn();
   }
 
   list.addEventListener('click', (event) => {
