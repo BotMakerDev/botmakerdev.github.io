@@ -49,9 +49,9 @@
     },
     {
       "repo": "botmaker-app",
-      "name": "BotPilot (Android)",
-      "blurb": "The phone app for the SDK's Remote Pilot: pair by QR, watch the run, take over.",
-      "asset": "botpilot.apk",
+      "name": "BotMaker (Android)",
+      "blurb": "The phone app, with Remote Pilot: sign in or pair by QR, watch the run, take over.",
+      "asset": "botmaker.apk",
       "site": false
     }
   ]

@@ -1,4 +1,4 @@
-// Sign-in on the website: the same Firebase project as Studio and BotPilot (`botmaker-pilot`), so the same account and
+// Sign-in on the website: the same Firebase project as Studio and the phone app (`botmaker-pilot`), so the same account and
 // uid. The web config's API key and app id come from the build's environment (PUBLIC_FIREBASE_API_KEY,
 // PUBLIC_FIREBASE_APP_ID, the repository's Actions variables), never from this source. The SDK loads only when used.
 
