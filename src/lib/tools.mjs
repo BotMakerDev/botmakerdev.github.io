@@ -7,6 +7,7 @@
 // disagree.
 
 import { createHash } from 'node:crypto';
+import { renderSVG } from 'uqr';
 import { OWNER } from './versions.mjs';
 
 export const PAGES = 'https://botmakerdev.github.io';
@@ -112,6 +113,11 @@ export function fdroidRepo({ repo, fdroid }) {
   }
   const address = `${fdroid.address}?fingerprint=${fdroid.fingerprint}`;
   return { address, link: address.replace(/^https:/, 'fdroidrepos:') };
+}
+
+/** An address as a QR code, an SVG. Black on white in both looks, with the four empty cells around it scanners need. */
+export function qrCode(address) {
+  return renderSVG(address, { ecc: 'M', border: 4, pixelSize: 4 });
 }
 
 /** The address of a release asset of the latest release. */

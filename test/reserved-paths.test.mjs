@@ -9,7 +9,7 @@ const built = existsSync(dist);
 
 // Each is a project's own Pages site on this origin, with its dnf/apt repository: installed on people's
 // machines. Anything this site emits there would shadow it.
-const RESERVED = ['botmaker-studio', 'botmaker-cli', 'botmaker-dashboard', 'botmaker-remote-server'];
+const RESERVED = ['botmaker-studio', 'botmaker-cli', 'botmaker-dashboard', 'botmaker-remote-server', 'fdroid'];
 
 test('no page is emitted under a project site path', { skip: !built && 'dist/ not built' }, () => {
   for (const name of RESERVED) {

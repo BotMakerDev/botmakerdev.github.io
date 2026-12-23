@@ -9,8 +9,8 @@ import { OWNER, latestTag } from '../lib/versions.mjs';
 import { GUIDES } from '../lib/nav.mjs';
 import {
   allInOne, aptSnippet, appImageSnippet, assertOneSigningKey, aurSnippet, dnfSnippet, download, downloadSnippet,
-  assetUrl, aurListed, fdroidRepo, installerSnippet, obtainiumLink, requiredTools,
-} from '../lib/tools.mjs';
+  assetUrl, aurListed, fdroidRepo, installerSnippet, obtainiumLink, qrCode, requiredTools,
+}from '../lib/tools.mjs';
 
 // A version is shown for what you download, and only for that: a repository that cuts no release would make
 // `releases/latest` a guaranteed 404.
@@ -252,11 +252,15 @@ const systems = [
                 <div class="ctas download">
                   <a class="btn primary" href={fdroidRepo(tool).link}>Add to F-Droid</a>
                 </div>
-                <p class="note">
-                  <a href="https://f-droid.org/">F-Droid</a> installs the app and keeps it up to date. Install F-Droid
-                  first, or the button does nothing. By hand: in F-Droid, <em>Settings ▸ Repositories ▸ +</em>, and
-                  paste this address:
-                </p>
+                <div class="scan">
+                  <div class="qr" role="img" aria-label="QR code of the F-Droid repository's address"
+                    set:html={qrCode(fdroidRepo(tool).address)} />
+                  <p class="note">
+                    <a href="https://f-droid.org/">F-Droid</a> installs the app and keeps it up to date. Install F-Droid
+                    first, or the button does nothing. From another screen: in F-Droid, <em>Settings ▸ Repositories
+                    ▸ +</em>, and scan this code, or paste the address below.
+                  </p>
+                </div>
                 <Snippet code={fdroidRepo(tool).address} />
               </>
             )}

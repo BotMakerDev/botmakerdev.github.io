@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   dnfSnippet, aptSnippet, download, appImageSnippet, downloadSnippet, allInOne, assertOneSigningKey, withCode,
-  requiredTools, installerSnippet, aurSnippet, aurListed, obtainiumLink, fdroidRepo, assetUrl,
+  requiredTools, installerSnippet, aurSnippet, aurListed, obtainiumLink, fdroidRepo, qrCode, assetUrl,
 } from '../src/lib/tools.mjs';
 import { systemOf } from '../src/lib/system.mjs';
 
@@ -118,6 +118,16 @@ test('the F-Droid address and link both carry the fingerprint', () => {
   assert.throws(() => fdroidRepo({ repo: 'botmaker-cli' }), /names no F-Droid repository for botmaker-cli/);
   assert.throws(() => fdroidRepo({ repo: 'botmaker-app', fdroid: { ...fdroid, address: 'http://a.b/repo' } }), /names no F-Droid/);
   assert.throws(() => fdroidRepo({ repo: 'botmaker-app', fdroid: { ...fdroid, fingerprint: 'AB' } }), /fingerprint/);
+});
+
+test('a QR code is a square SVG with an empty edge, and differs per address', () => {
+  const svg = qrCode('https://example.org/repo');
+  const [, width, height] = svg.match(/^<svg [^>]*viewBox="0 0 (\d+) (\d+)"/);
+  assert.equal(width, height);
+  const cells = [...svg.matchAll(/M(\d+),(\d+)h4/g)].flatMap(([, x, y]) => [Number(x), Number(y)]);
+  assert.equal(Math.min(...cells), 16);
+  assert.equal(Math.max(...cells), width - 20);
+  assert.notEqual(svg, qrCode('https://example.org/repp'));
 });
 
 test('an asset is linked at the latest release', () => {

@@ -58,6 +58,10 @@
       "blurb": "The phone app, with Remote Pilot: sign in or pair by QR, watch the run, take over.",
       "asset": "botmaker.apk",
       "androidId": "com.botmakerhub.app",
+      "fdroid": {
+        "address": "https://botmakerhub.com/fdroid/repo",
+        "fingerprint": "E347DBDFB1CF735F40CA72AF3AB6ADB5536827DD45796B9837FC03DB9BD08F0F"
+      },
       "site": false
     }
   ]
