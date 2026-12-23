@@ -18,7 +18,8 @@ download. It picks your system for you; the others are a tab away.
   Studio then updates with your system (`sudo dnf upgrade`, `sudo apt upgrade`). On Arch, the install page shows
   the AUR command once the AUR lists Studio. Any other distribution takes the AppImage, which needs no root and
   updates itself from inside Studio.
-- **Windows** and **macOS:** the installer from Studio's latest release.
+- **Windows:** the installer from Studio's latest release.
+- **macOS:** Studio is not built for macOS for now; the install page links the last release that was.
 
 However it was installed, Studio updates itself: *Help ▸ Check for Updates*, or `botmaker studio update` with Studio
 closed (`--check` only says where it stands). It updates the way Studio was installed — the package from its

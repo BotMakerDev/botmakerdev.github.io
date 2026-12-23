@@ -22,6 +22,12 @@
     "the ones the repository's release workflow writes, and the link check fetches every one, so an asset renamed",
     "there fails this site's build instead of serving a dead button.",
     "",
+    "`androidId` is the application id of a repository's Android app: its card then offers it through Obtainium,",
+    "which installs and updates it from the GitHub releases.",
+    "",
+    "`fdroid` is the F-Droid repository that serves the app: its address, which must answer everyone, and its key's",
+    "SHA-256 fingerprint. Without it the card has no F-Droid part.",
+    "",
     "`blurb` and `also` are plain text: `backticks` mark code, and nothing else is markup."
   ],
   "tools": [
@@ -35,8 +41,7 @@
       "aur": "botmaker-studio-bin",
       "downloads": {
         "linux": "BotMaker-Studio-{version}-linux-x64.AppImage",
-        "windows": "BotMaker-Studio-{version}-windows-x64.msi",
-        "macos": "BotMaker-Studio-{version}-macos-arm64.dmg"
+        "windows": "BotMaker-Studio-{version}-windows-x64.msi"
       }
     },
     {
@@ -52,6 +57,7 @@
       "name": "BotMaker (Android)",
       "blurb": "The phone app, with Remote Pilot: sign in or pair by QR, watch the run, take over.",
       "asset": "botmaker.apk",
+      "androidId": "com.botmakerhub.app",
       "site": false
     }
   ]

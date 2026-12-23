@@ -86,7 +86,37 @@ export function aurSnippet({ aur }) {
 
 /** Downloads a release asset of the latest release. */
 export function downloadSnippet({ repo, asset }) {
-  return `curl -fLO https://github.com/${OWNER}/${repo}/releases/latest/download/${asset}`;
+  return `curl -fLO ${assetUrl({ repo, asset })}`;
+}
+
+/**
+ * Opens Obtainium on a phone, ready to add a tool's Android app (tools.json `androidId`) from its GitHub releases.
+ * The app's own scheme, not apps.obtainium.imranr.dev's redirect page: that page carries ads and analytics.
+ */
+export function obtainiumLink({ repo, name, androidId }) {
+  if (!androidId) throw new Error(`tools.json names no Android app for ${repo}`);
+  const app = { id: androidId, url: `https://github.com/${OWNER}/${repo}`, author: OWNER, name };
+  return `obtainium://app/${encodeURIComponent(JSON.stringify(app))}`;
+}
+
+/**
+ * A tool's F-Droid repository (tools.json `fdroid`): the address to paste in F-Droid, and the link that opens F-Droid
+ * with it filled in. Both carry the key's fingerprint, so F-Droid refuses a repository signed by anyone else.
+ *
+ * @returns {{address: string, link: string}}
+ */
+export function fdroidRepo({ repo, fdroid }) {
+  if (!fdroid?.address?.startsWith('https://')) throw new Error(`tools.json names no F-Droid repository for ${repo}`);
+  if (!/^[0-9A-F]{64}$/.test(fdroid.fingerprint ?? '')) {
+    throw new Error(`the F-Droid repository of ${repo} needs its key's SHA-256 fingerprint, 64 capital hex digits`);
+  }
+  const address = `${fdroid.address}?fingerprint=${fdroid.fingerprint}`;
+  return { address, link: address.replace(/^https:/, 'fdroidrepos:') };
+}
+
+/** The address of a release asset of the latest release. */
+export function assetUrl({ repo, asset }) {
+  return `https://github.com/${OWNER}/${repo}/releases/latest/download/${asset}`;
 }
 
 /**

@@ -9,7 +9,7 @@ import { OWNER, latestTag } from '../lib/versions.mjs';
 import { GUIDES } from '../lib/nav.mjs';
 import {
   allInOne, aptSnippet, appImageSnippet, assertOneSigningKey, aurSnippet, dnfSnippet, download, downloadSnippet,
-  aurListed, installerSnippet, requiredTools,
+  assetUrl, aurListed, fdroidRepo, installerSnippet, obtainiumLink, requiredTools,
 } from '../lib/tools.mjs';
 
 // A version is shown for what you download, and only for that: a repository that cuts no release would make
@@ -41,13 +41,15 @@ const studioRelease = `${repoUrl(studio)}/releases/tag/${encodeURIComponent(stud
 const checksums = `${repoUrl(studio)}/releases/download/${encodeURIComponent(studio.version)}/checksums_sha256.txt`;
 const appImage = download(studio, 'linux');
 const msi = download(studio, 'windows');
-const dmg = download(studio, 'macos');
+// Studio's releases carry no macOS build for now (2026-12-22): the panel says so until tools.json names one again.
+const dmg = studio.downloads.macos ? download(studio, 'macos') : null;
+const lastMacRelease = `${repoUrl(studio)}/releases/tag/v1.18.1`;
 const firstProgram = GUIDES.firstProgram;
 
 const systems = [
   { id: 'linux', name: 'Linux', note: `Fedora, RHEL · Debian, Ubuntu${studioOnAur ? ' · Arch' : ''} · AppImage` },
   { id: 'windows', name: 'Windows', note: 'Windows 10 and 11 · .msi installer' },
-  { id: 'macos', name: 'macOS', note: 'Apple Silicon · .dmg' },
+  { id: 'macos', name: 'macOS', note: dmg ? 'Apple Silicon · .dmg' : 'Not built for now' },
 ];
 ---
 
@@ -148,10 +150,15 @@ const systems = [
         <ol class="steps">
           <li>
             <h3>Download the disk image</h3>
-            <div class="ctas download">
-              <a class="btn primary" href={dmg.url}>Download for macOS</a>
-              <span class="note"><code>.dmg</code> · Apple Silicon · {studio.version}</span>
-            </div>
+            {dmg ? (
+              <div class="ctas download">
+                <a class="btn primary" href={dmg.url}>Download for macOS</a>
+                <span class="note"><code>.dmg</code> · Apple Silicon · {studio.version}</span>
+              </div>
+            ) : (
+              <p>Studio {studio.version} has no macOS build for now. The last one, for Apple Silicon, is on
+                <a href={lastMacRelease}>the page of v1.18.1</a>; it cannot list this computer's emulators.</p>
+            )}
           </li>
           <li>
             <h3>Open it the first time</h3>
@@ -239,7 +246,37 @@ const systems = [
                 )}
               </>
             )}
-            {!tool.package && tool.asset && (
+            {tool.fdroid && (
+              <>
+                <h4 class="distro">On your phone, with F-Droid</h4>
+                <div class="ctas download">
+                  <a class="btn primary" href={fdroidRepo(tool).link}>Add to F-Droid</a>
+                </div>
+                <p class="note">
+                  <a href="https://f-droid.org/">F-Droid</a> installs the app and keeps it up to date. Install F-Droid
+                  first, or the button does nothing. By hand: in F-Droid, <em>Settings ▸ Repositories ▸ +</em>, and
+                  paste this address:
+                </p>
+                <Snippet code={fdroidRepo(tool).address} />
+              </>
+            )}
+            {tool.androidId && (
+              <>
+                <h4 class="distro">On your phone, with Obtainium</h4>
+                <div class="ctas download">
+                  <a class="btn primary" href={obtainiumLink(tool)}>Add to Obtainium</a>
+                </div>
+                <p class="note">
+                  <a href="https://github.com/ImranR98/Obtainium#installation">Obtainium</a> installs the app from its
+                  GitHub releases and keeps it up to date. Install Obtainium first, or the button does nothing.
+                </p>
+                <h4 class="distro">Or the file itself</h4>
+                <div class="ctas download">
+                  <a class="btn" href={assetUrl(tool)}>Download {tool.asset}</a>
+                </div>
+              </>
+            )}
+            {!tool.package && !tool.androidId && tool.asset && (
               <Snippet code={downloadSnippet(tool)} />
             )}
             {tool.also && <p class="note"><Rich text={tool.also} /></p>}

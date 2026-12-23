@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   dnfSnippet, aptSnippet, download, appImageSnippet, downloadSnippet, allInOne, assertOneSigningKey, withCode,
-  requiredTools, installerSnippet, aurSnippet, aurListed,
+  requiredTools, installerSnippet, aurSnippet, aurListed, obtainiumLink, fdroidRepo, assetUrl,
 } from '../src/lib/tools.mjs';
 import { systemOf } from '../src/lib/system.mjs';
 
@@ -93,6 +93,36 @@ test('a release asset downloads from the latest release', () => {
     downloadSnippet({ repo: 'botmaker-pilot', asset: 'botpilot.apk' }),
     'curl -fLO https://github.com/BotMakerDev/botmaker-pilot/releases/latest/download/botpilot.apk',
   );
+});
+
+test('the Obtainium link names the app and its repository', () => {
+  const link = obtainiumLink({ repo: 'botmaker-app', name: 'BotMaker (Android)', androidId: 'com.botmakerhub.app' });
+  const [scheme, json] = link.split('obtainium://app/');
+  assert.equal(scheme, '');
+  assert.deepEqual(JSON.parse(decodeURIComponent(json)), {
+    id: 'com.botmakerhub.app',
+    url: 'https://github.com/BotMakerDev/botmaker-app',
+    author: 'BotMakerDev',
+    name: 'BotMaker (Android)',
+  });
+  assert.throws(() => obtainiumLink({ repo: 'botmaker-cli' }), /names no Android app for botmaker-cli/);
+});
+
+test('the F-Droid address and link both carry the fingerprint', () => {
+  const fingerprint = 'AB'.repeat(32);
+  const fdroid = { address: 'https://apps.example.org/fdroid/repo', fingerprint };
+  assert.deepEqual(fdroidRepo({ repo: 'botmaker-app', fdroid }), {
+    address: `https://apps.example.org/fdroid/repo?fingerprint=${fingerprint}`,
+    link: `fdroidrepos://apps.example.org/fdroid/repo?fingerprint=${fingerprint}`,
+  });
+  assert.throws(() => fdroidRepo({ repo: 'botmaker-cli' }), /names no F-Droid repository for botmaker-cli/);
+  assert.throws(() => fdroidRepo({ repo: 'botmaker-app', fdroid: { ...fdroid, address: 'http://a.b/repo' } }), /names no F-Droid/);
+  assert.throws(() => fdroidRepo({ repo: 'botmaker-app', fdroid: { ...fdroid, fingerprint: 'AB' } }), /fingerprint/);
+});
+
+test('an asset is linked at the latest release', () => {
+  assert.equal(assetUrl({ repo: 'botmaker-app', asset: 'botmaker.apk' }),
+    'https://github.com/BotMakerDev/botmaker-app/releases/latest/download/botmaker.apk');
 });
 
 test('install everything lists only the packaged tools', () => {
