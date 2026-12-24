@@ -4,12 +4,13 @@
 
 export const DOWNLOAD = '/download/';
 export const PHONE_APP = `${DOWNLOAD}#phone-app`;
-export const EXPLORE = '/gallery/';
+export const EXPLORE = '/explore/';
+export const EXPLORE_PLUGINS = `${EXPLORE}?kind=plugins`;
 
+/** `also` holds the addresses of a section's pages that are not under its own. */
 export const SECTIONS = [
   { href: DOWNLOAD, label: 'Download' },
-  { href: EXPLORE, label: 'Gallery' },
-  { href: '/plugins/', label: 'Plugins' },
+  { href: EXPLORE, label: 'Explore', also: ['/plugins/', '/publishers/'] },
   { href: '/docs/', label: 'Docs' },
 ];
 
@@ -20,6 +21,7 @@ export const ACCOUNT = '/account/';
 export const GITHUB = 'https://github.com/BotMakerDev/botmaker-studio';
 
 export const GUIDES = {
+  addPlugin: '/docs/how-to/add-a-plugin/',
   firstProgram: '/docs/tutorials/first-program/',
   install: '/docs/how-to/install-studio/',
   makePlugin: '/docs/how-to/make-a-plugin/',
@@ -28,5 +30,5 @@ export const GUIDES = {
   runBot: '/docs/how-to/run-a-bot/',
 };
 
-/** Whether the page at `path` is in the section at `href`. */
-export const isCurrent = (path, href) => path === href || path.startsWith(href);
+/** Whether the page at `path` is in the section at `href`, or under one of the addresses it `also` has. */
+export const isCurrent = (path, { href, also = [] }) => [href, ...also].some((address) => path.startsWith(address));

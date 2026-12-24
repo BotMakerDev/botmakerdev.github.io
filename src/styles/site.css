@@ -120,7 +120,7 @@ section.last { border-bottom: 0; }
 .fig { margin: 44px 0 0; }
 .fig img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line-soft); border-radius: var(--radius); }
 .fig + .fig { margin-top: 28px; }
-.only-dark { display: none; }
+.fig .only-dark { display: none; }  /* as strong as .fig img, or both pictures show */
 :root[data-theme='dark'] .fig .only-light { display: none; }
 :root[data-theme='dark'] .fig .only-dark { display: block; }
 @media (prefers-color-scheme: dark) {
@@ -144,7 +144,7 @@ section.last { border-bottom: 0; }
 .feat .fig { margin: 0 0 14px; }
 .feat .owed { aspect-ratio: 4 / 3; }
 
-/* ---------- shared by plugins and the gallery ---------- */
+/* ---------- shared by Explore, the plugins' and the publishers' pages ---------- */
 
 .vh {
   position: absolute;
@@ -160,46 +160,8 @@ section.last { border-bottom: 0; }
 .rank.admin { color: var(--accent-text); }
 .rank.trusted { color: var(--fg); }
 .d { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
-.unreadable { margin: 18px 0 0; color: var(--muted); }
 
-/* ---------- plugins ---------- */
-
-.caps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 44px;
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-}
-.cap { padding: 24px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
-.cap p { color: var(--muted); margin: 8px 0 0; font-size: 15px; }
-.cap .demo { margin-top: 16px; min-height: 40px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 13px; }
-.cap .demo.mono { font-size: 12px; }
-.picker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  padding: 4px 8px;
-  background: var(--panel);
-  font-size: 12px;
-}
-.thumb { width: 26px; height: 18px; border-radius: 2px; background: var(--k4); display: inline-block; }
-.match { border: 2px solid var(--accent); padding: 2px 8px; font-size: 12px; }
-
-.plist, .glist { list-style: none; margin: 36px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.prow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 110px 110px 120px;
-  gap: 16px;
-  align-items: center;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--line-soft);
-}
-.prow b { font-size: 17px; }
-.prow b a { text-decoration: none; }
-.prow .next { color: var(--muted); }
+/* ---------- a plugin's page ---------- */
 
 .prose { max-width: 680px; margin-top: 36px; }
 .prose p { margin: 0 0 14px; }
@@ -215,9 +177,12 @@ section.last { border-bottom: 0; }
 .releases li { padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
 .releases code { color: var(--muted); margin-left: 12px; }
 
-/* ---------- gallery ---------- */
+/* ---------- Explore's controls and rows (components/explore/) ---------- */
+
+.glist { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); }
 
 .gfilters { display: flex; gap: 8px 12px; margin-top: 28px; flex-wrap: wrap; align-items: center; }
+.gfilters input::placeholder { color: var(--muted); opacity: 1; }
 .gfilters input {
   flex: 1;
   min-width: 200px;
@@ -251,7 +216,8 @@ section.last { border-bottom: 0; }
 .gname { margin: 0; }
 .gname b { font-size: 17px; }
 .gname b a { text-decoration: none; }
-.gname .kind { font-size: 13px; color: var(--muted); margin-left: 6px; }
+.gname .kind, .gname .gby { font-size: 13px; color: var(--muted); }
+.gname .kind { margin-left: 6px; }
 .grow .note { margin: 4px 0 0; }
 /* An entry's icon left of its lines: the letter square, with icon.png laid over it when the entry has one. */
 .gmain:has(> .gicon) { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; }
@@ -278,7 +244,10 @@ section.last { border-bottom: 0; }
 .gget { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 10px 0 0; }
 .gget .note { margin: 0; }
 .gfile { font-size: 13px; }
-.gsend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; }
+/* Without JavaScript the button could do nothing. */
+@media (scripting: none) { .gget .send { display: none; } }
+/* What a send says has a line of its own, under the row's links. */
+.gsend { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .gsend .note { margin: 0; }
 .gneeds { margin: 4px 0 0; font-size: 12px; }
 .stars { font: 13px var(--font-mono); color: var(--muted); }
@@ -304,8 +273,19 @@ footer.bottom .wrap > span:first-child { margin-right: auto; }
 @media (max-width: 820px) {
   .wrap { padding: 0 16px; }
   section { padding: 56px 0; }
-  .caps, .feat { grid-template-columns: 1fr; }
+  .feat { grid-template-columns: 1fr; }
   /* A row stacks: the name and its line, then tag, rank, stars and the link on one line. */
-  .prow, .grow { grid-template-columns: repeat(4, auto); justify-content: start; gap: 8px 16px; }
-  .prow > div, .grow > .gmain { grid-column: 1 / -1; }
+  .grow { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+  .grow > .gmain { flex: 0 0 100%; }
+  .grow > .btn { margin-left: auto; }
+}
+
+/* What only a phone, or only a computer, is told. A phone, or a small tablet: a finger points, and the screen is no
+   computer's. A narrow window on a computer stays a computer. */
+.on-phone { display: none !important; }
+@media (pointer: coarse) and (max-width: 1000px) {
+  .on-phone { display: revert !important; }
+  .on-computer { display: none !important; }
+  /* Beside no Open in Studio, sending the bot to the PC is what the row is for. */
+  .gget .send { background: var(--accent-fill); color: var(--on-accent); border-color: var(--accent-fill); }
 }

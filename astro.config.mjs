@@ -1,9 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import vue from '@astrojs/vue';
 import { DARK, LIGHT } from './src/lib/code-themes.mjs';
 import { sidebar } from './src/lib/docs-parts.mjs';
-import { DOWNLOAD } from './src/lib/nav.mjs';
+import { DOWNLOAD, EXPLORE, EXPLORE_PLUGINS } from './src/lib/nav.mjs';
 import { PAGES } from './src/lib/tools.mjs';
 
 // The site lives at the organization's Pages root, under its own domain. The four project sites (/botmaker-studio/,
@@ -17,13 +18,17 @@ export default defineConfig({
   site: PAGES,
   trailingSlash: 'always',
   redirects: {
-    // The page's name until 2026-12-24 (test/redirects.test.mjs).
+    // The pages' names until 2026-12-24 (test/redirects.test.mjs). A plugin's own page keeps its address.
     '/install/': DOWNLOAD,
+    '/gallery/': EXPLORE,
+    '/plugins/': EXPLORE_PLUGINS,
     // A plugin's page was named by its id until the catalog's schema 5 (2026-10-27) named plugins by repository.
     '/plugins/com.botmaker.sdk/': '/plugins/BotMakerDev/botmaker-sdk/',
     '/plugins/com.botmaker.basics/': '/plugins/BotMakerDev/botmaker-plugin-basics/',
   },
   integrations: [
+    // Drawn at build time, and taken over by the page's own script: src/scripts/take-over.mjs says why no island.
+    vue(),
     starlight({
       title: 'BotMaker docs',
       description: 'BotMaker\'s docs, for running a bot, making a bot and making a plugin.',

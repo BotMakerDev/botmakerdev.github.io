@@ -4,7 +4,7 @@ description: Release your bot and list it in the catalog, from the command line 
 ---
 
 Publishing makes a release of your bot on GitHub and lists it in the [catalog](/docs/explanation/catalog/). From
-then on it shows in the [Gallery](/gallery/) and in Studio's New Project, and anybody can start a project from it.
+then on it shows in [Explore](/explore/) and in Studio's New Project, and anybody can start a project from it.
 
 ## Before you start
 

@@ -42,6 +42,11 @@ test('the docs hold every section too, in the bar and in the phone\'s menu', { s
 });
 
 test('a page is in its section, whatever its depth', () => {
-  assert.ok(isCurrent('/docs/how-to/run-a-bot/', '/docs/'));
-  assert.ok(!isCurrent('/', '/docs/'));
+  const sectionOf = (path) => SECTIONS.filter((section) => isCurrent(path, section)).map((section) => section.label);
+  assert.deepEqual(sectionOf('/docs/how-to/run-a-bot/'), ['Docs']);
+  assert.deepEqual(sectionOf('/explore/'), ['Explore']);
+  // A plugin's page and a publisher's kept their addresses, outside /explore/.
+  assert.deepEqual(sectionOf('/plugins/BotMakerDev/botmaker-sdk/'), ['Explore']);
+  assert.deepEqual(sectionOf('/publishers/someone/'), ['Explore']);
+  assert.deepEqual(sectionOf('/'), []);
 });

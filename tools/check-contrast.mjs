@@ -17,7 +17,7 @@ export const PAIRS = [
   ['fg', 'panel', 4.5, 'text in a card or the demo'],
   ['fg', 'soft', 4.5, 'inline code, the palette'],
   ['muted', 'bg', 4.5, 'ledes, notes, captions'],
-  ['muted', 'panel', 4.5, 'a card\'s line, the gallery\'s description'],
+  ['muted', 'panel', 4.5, 'a card\'s line, the search\'s hint'],
   ['muted', 'soft', 4.5, 'the palette\'s group names and hint'],
   ['accent-text', 'bg', 4.5, 'links'],
   ['accent-text', 'panel', 4.5, 'links in a card'],

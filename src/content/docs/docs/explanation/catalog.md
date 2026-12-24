@@ -3,8 +3,8 @@ title: The catalog, ranks and pinned releases
 description: How bots and plugins get listed, what the checks do and do not promise, and why every release is pinned.
 ---
 
-The [catalog](https://github.com/BotMakerDev/botmaker-catalog) is the list of published bots and plugins: the
-[Gallery](/gallery/), the [Plugins](/plugins/) page, Studio's New Project and its *Plugins & Libraries* all read it.
+The [catalog](https://github.com/BotMakerDev/botmaker-catalog) is the list of published bots and plugins:
+[Explore](/explore/), Studio's New Project and its *Plugins & Libraries* all read it.
 It is **checked by a machine and merged by a machine**. That makes listing fast and fair; it also means a listing
 is never a security claim.
 

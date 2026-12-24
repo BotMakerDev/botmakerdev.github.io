@@ -1,9 +1,12 @@
+// The catalog's rows and what Explore does with them. How a row is drawn: test/explore.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { CATALOG_URL } from '../src/lib/catalog-read.mjs';
 import { readCatalog } from '../src/lib/catalog.mjs';
 import {
-  OPEN_WAIT_MS, downloadLabel, filterRows, letterOf, mergeLive, pickForHome, renderRow, toRows, watchOpen,
+  OPEN_WAIT_MS, downloadLabel, factsLine, filterRows, keyOf, kindAddress, kindFrom, letterOf, mergeLive, pickForHome,
+  readLive, toRows, watchOpen, writtenRows,
 } from '../src/scripts/gallery.mjs';
 
 const v5 = () => JSON.parse(readFileSync(new URL('./fixtures/catalog-v5.json', import.meta.url), 'utf8'));
@@ -20,27 +23,6 @@ function withBot(json = v5()) {
   return json;
 }
 
-// Just enough of a document for renderRow: elements with children, attributes and text. Setting textContent
-// stores text; nothing here parses markup, so an element appears only if renderRow creates it.
-function stubDocument() {
-  const element = (tag) => ({
-    tagName: tag.toUpperCase(),
-    children: [],
-    attributes: {},
-    className: '',
-    text: '',
-    set textContent(value) { this.text = String(value); this.children = []; },
-    get textContent() { return this.text + this.children.map((c) => c.textContent).join(''); },
-    setAttribute(name, value) { this.attributes[name] = String(value); },
-    append(...nodes) {
-      for (const node of nodes) this.children.push(typeof node === 'string' ? { textContent: node, children: [] } : node);
-    },
-  });
-  return { createElement: element };
-}
-
-const all = (el) => [el, ...(el.children ?? []).flatMap(all)];
-
 test('rows: bots first, then plugins, each with its kind, rank and newest tag', () => {
   const rows = toRows(readCatalog(withBot()), new Set([SDK]));
   assert.deepEqual(rows.map((row) => row.kind), ['bot', 'plugin', 'plugin']);
@@ -52,15 +34,46 @@ test('rows: bots first, then plugins, each with its kind, rank and newest tag', 
   assert.equal(rows[1].page, undefined);
 });
 
-test('a plugin row shows its icon over its letter', () => {
-  const [basics, sdk] = toRows(readCatalog(v5()), new Set([SDK]));
-  assert.equal(sdk.letter, 'B');
-  const nodes = all(renderRow(stubDocument(), sdk));
-  const icon = nodes.find((node) => node.className === 'gicon');
-  assert.ok(icon.textContent.startsWith('B'));
-  assert.equal(nodes.find((node) => node.tagName === 'IMG').attributes.src, sdk.icon);
-  const { icon: _, ...plain } = basics;
-  assert.ok(!all(renderRow(stubDocument(), plain)).some((node) => node.tagName === 'IMG'));
+test('a repository listed as a bot and as a plugin is two rows', () => {
+  const json = withBot();
+  json.plugins.push({ ...json.plugins[1], repo: farmBot.repo });
+  const keys = toRows(readCatalog(json)).map(keyOf);
+  assert.ok(keys.includes('bot:someone/farm-bot') && keys.includes('plugin:someone/farm-bot'));
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test('the filter an address asks for; anything it does not know is every kind', () => {
+  assert.equal(kindFrom('?kind=bots'), 'bots');
+  assert.equal(kindFrom('?a=1&kind=plugins'), 'plugins');
+  for (const search of ['', '?kind=', '?kind=all', '?kind=nonsense', '?kind=Bots']) assert.equal(kindFrom(search), 'all', search);
+});
+
+test('a filter is written in the address, the rest of it kept', () => {
+  const at = 'https://botmakerhub.com/explore/';
+  assert.equal(kindAddress(at, 'bots'), '/explore/?kind=bots');
+  assert.equal(kindAddress(`${at}?kind=bots&a=1#x`, 'plugins'), '/explore/?kind=plugins&a=1#x');
+  assert.equal(kindAddress(`${at}?kind=bots`, 'all'), '/explore/');
+});
+
+test('without a catalog, the plugins written by hand keep their pages and claim nothing else', () => {
+  const [row, bare] = writtenRows([{ repo: SDK, name: 'BotMaker SDK', summary: 'Plays.' }, { repo: 'a/b', name: 'b' }]);
+  assert.deepEqual(row, {
+    kind: 'plugin', repo: SDK, name: 'BotMaker SDK', description: 'Plays.', letter: 'B', page: '/plugins/BotMakerDev/botmaker-sdk/',
+  });
+  assert.deepEqual(filterRows([row, bare], { query: 'plays' }), [row]);
+});
+
+test('the browser\'s re-read answers a catalog or an error, and never throws', async () => {
+  const asked = [];
+  const ok = await readLive(async (url) => { asked.push(url); return { ok: true, json: async () => v5() }; });
+  assert.deepEqual(asked, [CATALOG_URL]);
+  assert.equal(ok.plugins.length, 2);
+  const failed = [
+    async () => { throw new TypeError('Failed to fetch'); },
+    async () => ({ ok: false, status: 503 }),
+    async () => ({ ok: true, json: async () => { throw new SyntaxError('not JSON'); } }),
+  ];
+  for (const fetch of failed) assert.ok(await readLive(fetch) instanceof Error);
 });
 
 test('Home picks up to two bots, then up to two plugins, the most downloaded first', () => {
@@ -117,74 +130,19 @@ test('a plugin listed after the build links its repository, not a page that does
   json.plugins.push({ ...json.plugins[1], repo: 'someone/weather' });
   const added = mergeLive(built, readCatalog(json)).find((row) => row.repo === 'someone/weather');
   assert.equal(added.page, undefined);
-  const links = all(renderRow(stubDocument(), added)).filter((el) => el.tagName === 'A');
-  assert.deepEqual(links.map((a) => a.attributes.href), ['https://github.com/someone/weather']);
-});
-
-test('description is text', () => {
-  const json = withBot();
-  json.bots[0] = { ...farmBot, description: '<img src=x onerror=alert(1)>' };
-  const [row] = toRows(readCatalog(json));
-  const el = renderRow(stubDocument(), row);
-  // The bot's own icon is the one picture the row draws.
-  assert.ok(row.icon);
-  assert.ok(!all(el).some((node) => node.tagName === 'IMG' && node.attributes.src !== row.icon));
-  assert.ok(el.textContent.includes('<img src=x onerror=alert(1)>'));
-});
-
-test('a row shows the rank, the newest tag, the fork it is based on, the stars and the repository', () => {
-  const [row] = toRows(readCatalog(withBot()));
-  const el = renderRow(stubDocument(), row);
-  for (const text of ['Community', 'v1.2.0', 'based on', 'BotMakerDev/farm-bot', '3']) {
-    assert.ok(el.textContent.includes(text), text);
-  }
-  const hrefs = all(el).filter((node) => node.tagName === 'A').map((a) => a.attributes.href);
-  assert.ok(hrefs.includes('https://github.com/someone/farm-bot'));
-  assert.ok(hrefs.includes('https://github.com/BotMakerDev/farm-bot'));
 });
 
 const SHA = 'b'.repeat(64);
 const bmkBot = { ...farmBot, releases: [{ tag: 'v1.2.0', commit: 'abc1234', plugins: [], bmkSha256: SHA }] };
 
-test('a bot row with a .bmk shows Open in Studio, Download .bmk, the install line and a hidden "Didn\'t open?"', () => {
-  const json = v5();
-  json.bots.push(bmkBot);
-  const catalog = readCatalog(json);
-  catalog.bots[0] = { ...catalog.bots[0], download: 'https://github.com/someone/farm-bot/releases/download/v1.2.0/farm-1.2.0.bmk' };
-  const [row] = toRows(catalog);
-  const el = renderRow(stubDocument(), row);
-  const nodes = all(el);
-  const hrefs = nodes.filter((node) => node.tagName === 'A').map((a) => a.attributes.href);
-  const open = nodes.find((node) => node.tagName === 'A' && node.textContent === 'Open in Studio');
-  assert.equal(open.attributes.href, 'botmaker://run/someone/farm-bot');
-  assert.equal(open.attributes['data-open'], 'someone/farm-bot');
-  assert.equal(nodes.find((node) => node.attributes?.href === row.download).textContent, 'Download .bmk');
-  assert.ok(el.textContent.includes('Needs BotMaker Studio'));
-  const missed = nodes.find((node) => node.attributes?.['data-missed'] === 'someone/farm-bot');
-  assert.equal(missed.attributes.hidden, '');
-  assert.equal(missed.textContent, 'Didn\'t open? Install BotMaker Studio');
-  assert.equal(all(missed).find((node) => node.tagName === 'A').attributes.href, '/download/');
-  assert.equal(hrefs.filter((href) => href === '/download/').length, 2);
-  const img = nodes.find((node) => node.tagName === 'IMG');
-  assert.equal(img.attributes.src, 'https://raw.githubusercontent.com/someone/farm-bot/abc1234/icon.png');
-  assert.equal(img.attributes.alt, '');
-  assert.ok(nodes.find((node) => node.className === 'gicon').textContent.startsWith('F'));
-});
-
-test('a bot whose release is gone says so and links nothing; one with no .bmk shows neither', () => {
+test('a bot\'s row says whether its release is gone; one with no .bmk says neither', () => {
   const json = v5();
   json.bots.push(bmkBot, { ...farmBot, repo: 'someone/plain-bot' });
   const catalog = readCatalog(json);
   catalog.bots[0] = { ...catalog.bots[0], gone: true };
   const [gone, plain] = toRows(catalog);
-  const goneEl = renderRow(stubDocument(), gone);
-  assert.ok(goneEl.textContent.includes('This release is no longer available.'));
-  assert.ok(!all(goneEl).some((node) => node.tagName === 'A' && node.textContent.startsWith('Download')));
-  assert.ok(!goneEl.textContent.includes('Open in Studio'));
-  const plainEl = renderRow(stubDocument(), plain);
-  assert.ok(!plainEl.textContent.includes('Download'));
-  assert.ok(!plainEl.textContent.includes('Open in Studio'));
-  assert.ok(!plainEl.textContent.includes('no longer available'));
+  assert.deepEqual([gone.gone, gone.bmkTag, gone.download], [true, 'v1.2.0', undefined]);
+  assert.deepEqual([plain.gone, plain.bmkTag, plain.download], [undefined, undefined, undefined]);
 });
 
 test('the re-read keeps the file for the release the build looked up, a newer one\'s release page', () => {
@@ -270,8 +228,7 @@ test('letterOf takes the first letter or digit', () => {
   assert.equal(letterOf('---'), '?');
 });
 
-test('a row\'s facts line: platforms, downloads and day of update, each only when the catalog says it', async () => {
-  const { factsLine } = await import('../src/scripts/gallery.mjs');
+test('a row\'s facts line: platforms, downloads and day of update, each only when the catalog says it', () => {
   const json = withBot();
   json.schemaVersion = 6;
   // farmBot is shared by every test: change a copy.
@@ -279,9 +236,6 @@ test('a row\'s facts line: platforms, downloads and day of update, each only whe
   json.bots[0].releases[0].platforms = ['linux', 'macos'];
   const [bot] = toRows(readCatalog(json));
   assert.equal(factsLine(bot), 'Runs on Linux, macOS · 1 download · updated 2026-11-20');
-  assert.ok(all(renderRow(stubDocument(), bot)).some((node) => node.className === 'note gfacts'
-    && node.textContent === factsLine(bot)));
   const [plain] = toRows(readCatalog(withBot()));
   assert.equal(factsLine(plain), '');
-  assert.ok(!all(renderRow(stubDocument(), plain)).some((node) => node.className === 'note gfacts'));
 });

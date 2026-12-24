@@ -11,6 +11,8 @@ const page = (address) => `${dist}${address.slice(1)}index.html`;
 
 const MOVED = {
   '/install/': '/download/',
+  '/gallery/': '/explore/',
+  '/plugins/': '/explore/?kind=plugins',
 };
 
 test('an old address sends to the page that took over', { skip }, () => {

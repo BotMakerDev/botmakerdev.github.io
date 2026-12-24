@@ -1,0 +1,53 @@
+---
+// Every bot and plugin in the catalog, one list: src/components/explore/Explore.vue draws it here, and the browser takes
+// it over (src/scripts/take-over.mjs).
+import Site from '../layouts/Site.astro';
+import AccountHead from '../components/AccountHead.astro';
+import Explore from '../components/explore/Explore.vue';
+import { loadCatalog, withFiles } from '../lib/catalog.mjs';
+import { configured } from '../lib/account/firebase.mjs';
+import { publishersOf } from '../lib/publishers.mjs';
+import { WRITTEN } from '../lib/written.mjs';
+import { toRows, writtenRows } from '../scripts/gallery.mjs';
+import { GUIDES } from '../lib/nav.mjs';
+
+// Each bot's .bmk and each entry's icon are looked up, so a row offers only a file that is there.
+const catalog = await withFiles(await loadCatalog());
+// Every catalog plugin has a page (plugins/[owner]/[repo].astro), and so has every written one.
+const pages = [...new Set([...WRITTEN.keys(), ...(catalog.ok ? catalog.plugins.map((plugin) => plugin.repo) : [])])];
+const props = {
+  built: catalog.ok ? toRows(catalog, new Set(pages)) : writtenRows([...WRITTEN.values()].map((file) => file.frontmatter)),
+  ok: catalog.ok,
+  pages,
+  publishers: [...publishersOf(catalog).keys()],
+  // Send to my PC needs sign-in, which a build without the Firebase config cannot offer.
+  send: configured(),
+};
+const raw = 'https://raw.githubusercontent.com';
+---
+
+<Site title="Explore" description="Every published BotMaker bot and plugin.">
+  <AccountHead slot="head" connect={[raw]} img={[raw]} />
+  <section class="first last">
+    <div class="wrap">
+      <h1>Explore</h1>
+      <p class="lede">
+        Bots and plugins people made. Run a bot as it is, start your own from it, or add a plugin to get more blocks.
+      </p>
+      <p class="note">
+        How to <a href={GUIDES.runBot}>run a bot</a>, <a href={GUIDES.addPlugin}>add a plugin</a>,
+        or publish <a href={GUIDES.publishBot}>your bot</a> or <a href={GUIDES.makePlugin}>your plugin</a>.
+      </p>
+      {props.send && <p class="note on-phone">On this phone: send a bot to your PC, and Studio there offers to open it.</p>}
+      <div data-explore data-props={JSON.stringify(props)}><Explore {...props} /></div>
+    </div>
+  </section>
+</Site>
+
+<script>
+  import Explore from '../components/explore/Explore.vue';
+  import { pageAccount } from '../lib/account/page-account.mjs';
+  import { takeOver } from '../scripts/take-over.mjs';
+
+  takeOver('[data-explore]', Explore, { account: pageAccount() });
+</script>

@@ -5,7 +5,7 @@ description: Find a plugin, add it to a project, and keep it up to date.
 
 Everything about a project's plugins is in one window: **Project ▸ Plugins & Libraries…**. Its three tabs are
 **Installed** (what the project uses), **Browse** (what the catalog lists) and **Libraries** (ordinary Maven
-dependencies). The [Plugins](/plugins/) page says what each plugin brings.
+dependencies). [Explore](/explore/?kind=plugins) lists them too, and each one's page says what it brings.
 
 ## What a plugin can add
 

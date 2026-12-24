@@ -74,6 +74,6 @@ Press **▶ Run** on the toolbar. Studio compiles the project and runs it: the *
 ## What next
 
 - Try the other blocks in the menu: each writes one Java statement.
-- To get more blocks, add a plugin in **Project ▸ Plugins & Libraries…**. The [Plugins](/plugins/) page says what
-  each one brings.
+- To get more blocks, add a plugin in **Project ▸ Plugins & Libraries…**. [Explore](/explore/?kind=plugins) lists
+  them, and each one's page says what it brings.
 - When your program is worth sharing, [publish it](/docs/how-to/publish-a-bot/) so anybody can start from it.

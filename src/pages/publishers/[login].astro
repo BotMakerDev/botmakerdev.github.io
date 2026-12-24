@@ -1,12 +1,13 @@
 ---
 // One page per publisher, at /publishers/<login>/: the bots and plugins whose repository the login owns, built from
-// the catalog with the gallery's rows (plan 2026-12-21-website-account.md phase 7, mockup A). Public, no sign-in, no
+// the catalog with Explore's rows (plan 2026-12-21-website-account.md phase 7, mockup A). Public, no sign-in, no
 // relay call; a bot's row still offers Send to my PC.
 import Site from '../../layouts/Site.astro';
 import AccountHead from '../../components/AccountHead.astro';
-import GalleryRow from '../../components/GalleryRow.astro';
+import EntryList from '../../components/explore/EntryList.vue';
 import { loadCatalog, withFiles } from '../../lib/catalog.mjs';
 import { configured } from '../../lib/account/firebase.mjs';
+import { EXPLORE } from '../../lib/nav.mjs';
 import { avatarUrl, countsLine, publishersOf } from '../../lib/publishers.mjs';
 import { WRITTEN } from '../../lib/written.mjs';
 import { letterOf, toRows } from '../../scripts/gallery.mjs';
@@ -24,33 +25,33 @@ export async function getStaticPaths() {
 }
 
 const { publisher, bots, plugins } = Astro.props;
-const send = configured();
+// Only the bots' rows have something to press, so only their list is taken over.
+const botList = { rows: bots, send: configured() };
 const raw = 'https://raw.githubusercontent.com';
 ---
 
 <Site title={publisher.login} description={`Bots and plugins published by ${publisher.login} in the BotMaker catalog.`}>
   <AccountHead slot="head" connect={[raw]} img={[raw]} />
-  <section class="first last" data-publisher>
+  <section class="first last">
     <div class="wrap">
       <div class="phead">
         <span class="gicon pavatar" aria-hidden="true">{letterOf(publisher.login)}<img src={avatarUrl(publisher.login)} alt="" width="88" height="88" /></span>
         <div>
-          <p class="eyebrow"><a href="/gallery/">Gallery</a> / Publisher</p>
           <h1>{publisher.login}</h1>
-          <p class="note">{countsLine(publisher)} · <a href={`https://github.com/${publisher.login}`}>on GitHub</a></p>
+          <p class="note">{countsLine(publisher)} · <a href={`https://github.com/${publisher.login}`}>on GitHub</a> · <a href={EXPLORE}>All bots and plugins</a></p>
         </div>
       </div>
 
       {bots.length > 0 && (
         <>
           <h2>Bots</h2>
-          <ul class="glist" data-list>{bots.map((row) => <GalleryRow row={row} send={send} by={false} />)}</ul>
+          <div data-bots data-props={JSON.stringify(botList)}><EntryList {...botList} /></div>
         </>
       )}
       {plugins.length > 0 && (
         <>
           <h2>Plugins</h2>
-          <ul class="glist" data-list>{plugins.map((row) => <GalleryRow row={row} by={false} />)}</ul>
+          <EntryList rows={plugins} />
         </>
       )}
     </div>
@@ -59,29 +60,17 @@ const raw = 'https://raw.githubusercontent.com';
 
 <style>
   .phead { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; margin-bottom: 24px; }
+  .phead h1 { font-size: clamp(30px, 5vw, 48px); overflow-wrap: anywhere; }
+  .phead .note { margin: 8px 0 0; }
   .pavatar { width: 88px; height: 88px; font-size: 40px; }
   .pavatar img { width: 88px; height: 88px; }
   h2 { margin-top: 32px; }
 </style>
 
 <script>
-  import { mountSend } from '../../scripts/send-to-pc.mjs';
-  import { watchOpen } from '../../scripts/gallery.mjs';
-  import { configured } from '../../lib/account/firebase.mjs';
+  import EntryList from '../../components/explore/EntryList.vue';
   import { pageAccount } from '../../lib/account/page-account.mjs';
+  import { takeOver } from '../../scripts/take-over.mjs';
 
-  const account = pageAccount();
-
-  for (const list of document.querySelectorAll('[data-publisher] [data-list]')) {
-    if (!(list instanceof HTMLElement)) continue;
-    if (configured()) mountSend(list, account);
-    // Open in Studio says when nothing took the link, as in the gallery.
-    list.addEventListener('click', (event) => {
-      const link = event.target instanceof Element ? event.target.closest('[data-open]') : null;
-      if (!(link instanceof HTMLElement)) return;
-      const missed = [...list.querySelectorAll('[data-missed]')]
-        .find((line) => line instanceof HTMLElement && line.dataset.missed === link.dataset.open);
-      if (missed instanceof HTMLElement) watchOpen(window, document, () => { missed.hidden = false; });
-    });
-  }
+  takeOver('[data-bots]', EntryList, { account: pageAccount() });
 </script>

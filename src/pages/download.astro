@@ -79,9 +79,10 @@ const next = [
           <div class="on-phone">
             <ol class="steps">
               <li>
-                <a class="btn" href="https://f-droid.org/F-Droid.apk">Get F-Droid</a>
+                <a class="btn" href="https://f-droid.org/">Get F-Droid</a>
                 <span class="small">
-                  The app store BotMaker comes from. Open the file it downloads to install it. Skip this if you have it.
+                  The app store BotMaker comes from. Download it on its own page, then open the file. Skip this if you
+                  have it.
                 </span>
               </li>
               <li>
@@ -116,7 +117,6 @@ const next = [
   .says { color: var(--muted); }
   .small { font-size: 15px; color: var(--muted); }
   .small a, .scan a { color: var(--accent-text); }
-  .on-phone { display: none; }
 
   .tabs { display: inline-flex; margin-top: 22px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
   .tabs button { padding: 9px 20px; border: 0; background: transparent; color: var(--fg); font: 600 16px var(--font-body); cursor: pointer; }
@@ -146,11 +146,8 @@ const next = [
     .scan { flex-direction: column; align-items: flex-start; }
   }
 
-  /* A phone, or a small tablet: a finger points, and the screen is no computer's. A narrow window on a computer stays a
-     computer. */
+  /* A phone, as site.css's .on-phone tells one. */
   @media (pointer: coarse) and (max-width: 1000px) {
-    .on-computer { display: none; }
-    .on-phone { display: block; }
     #phone-app { order: -1; }
   }
 </style>

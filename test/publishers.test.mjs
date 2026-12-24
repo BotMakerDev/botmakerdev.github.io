@@ -5,7 +5,6 @@ import { CATALOG_URL, readCatalog } from '../src/lib/catalog-read.mjs';
 import {
   countsLine, listingRows, openPullRequests, publisherPath, publishersOf, yourListings,
 } from '../src/lib/publishers.mjs';
-import { renderRow, toRows } from '../src/scripts/gallery.mjs';
 
 const v5 = () => JSON.parse(readFileSync(new URL('./fixtures/catalog-v5.json', import.meta.url), 'utf8'));
 const release = { tag: 'v1.2.0', commit: 'abc1234', plugins: [] };
@@ -59,15 +58,6 @@ test('rankFromTheCatalog', () => {
 test('unknownOwnerIsCommunity', () => {
   assert.equal(publishersOf(readCatalog(withEntries())).get('someone').rank, 'community');
   assert.equal(publishersOf({ ok: false }).size, 0);
-});
-
-test('galleryRowsLinkTheirPublisher', () => {
-  const [bot] = toRows(readCatalog(withEntries()));
-  const doc = { createElement: (tag) => ({ tagName: tag.toUpperCase(), children: [], attributes: {}, setAttribute(n, v) { this.attributes[n] = v; }, append(...n) { this.children.push(...n); } }) };
-  const all = (node) => [node, ...(node.children ?? []).flatMap((c) => (typeof c === 'string' ? [] : all(c)))];
-  const hrefs = (options) => all(renderRow(doc, bot, options)).map((n) => n.attributes?.href).filter(Boolean);
-  assert.ok(hrefs({ publishers: new Set(['someone']) }).includes('/publishers/someone/'));
-  assert.ok(!hrefs().includes('/publishers/someone/'), 'no page built for the owner: no link');
 });
 
 const builtDir = new URL('../dist/publishers/', import.meta.url);

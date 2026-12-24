@@ -39,8 +39,8 @@ test('without JavaScript the demo still shows its program, as blocks and as Java
 });
 
 test('at most four catalog entries, then the way to all of them', unbuilt, () => {
-  // The same build's gallery says whether the catalog read and holds a bot: without one the section is left out.
-  if (!/<span class="kind"[^>]*>Bot</.test(read('gallery/index.html'))) return assert.equal(catalog, '');
+  // The same build's Explore says whether the catalog read and holds a bot: without one the section is left out.
+  if (!/<span class="kind"[^>]*>Bot</.test(read('explore/index.html'))) return assert.equal(catalog, '');
   const entries = count(catalog, 'data-entry');
   assert.ok(entries >= 1 && entries <= 4, `${entries} entries`);
   assert.match(catalog, /Explore all/);

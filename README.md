@@ -1,7 +1,7 @@
 # botmakerdev.github.io
 
-The BotMaker website: <https://botmakerhub.com/>. Home (with a demo editor), Download, Plugins,
-Gallery and the docs, in one Astro site. Design: the umbrella's
+The BotMaker website: <https://botmakerhub.com/>. Home (with a demo editor), Download, Explore
+(every bot and plugin) and the docs, in one Astro site. Design: the umbrella's
 `docs/superpowers/specs/2026-12-24-website-redesign-design.md`; plan:
 `docs/superpowers/plans/2026-12-24-website-redesign.md`.
 
@@ -31,7 +31,7 @@ site already published — correct as of its own run — stays up.
 
 ## Accounts
 
-`/account/`, the gallery's *Send to my PC* and each publisher's *Your listings* sign in with Firebase (project
+`/account/`, Explore's *Send to my PC* and each publisher's *Your listings* sign in with Firebase (project
 `botmaker-pilot`) and talk to the relay's account socket, `wss://pilot.botmakerhub.com/relay/account`
 (spec: the umbrella's `docs/superpowers/specs/2026-12-21-website-account-design.md`). The Firebase web config is
 public by design: the build reads `PUBLIC_FIREBASE_API_KEY` and `PUBLIC_FIREBASE_APP_ID`, which CI takes from the
@@ -39,6 +39,16 @@ repository's Actions **variables** (not secrets). Without them the site builds w
 off. What protects the key is Firebase's *Authorized domains* (`botmakerdev.github.io`, `localhost`) and the
 relay's origin list. Each page's CSP is a meta tag (`src/components/AccountHead.astro`). Every check is local:
 `PUBLIC_FIREBASE_API_KEY=build-check npm run build` builds the account code without signing anyone in.
+
+## Vue, where a page does something
+
+Explore's list and a publisher's (`src/components/explore/`) are Vue components. The build draws them as plain HTML,
+so the page reads without JavaScript, and the page's own script takes them over with the same props
+(`src/scripts/take-over.mjs`). No `client:` directive: Astro's islands start from inline scripts, which these pages'
+CSP refuses. A component's first drawing must be the build's, so what only the browser knows (the address, the
+catalog as it is now) comes in after `onMounted`; `test/explore.test.mjs` fails when the two differ.
+
+`@astrojs/vue` stays at 7.1.2 while Astro is at 7.4: a newer one needs Astro 7.5.
 
 ## Where the data comes from
 

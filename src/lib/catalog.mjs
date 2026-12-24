@@ -1,5 +1,5 @@
 // The catalog of published plugins and bots, loaded for the build. Reading it is catalog-read.mjs's, which the
-// gallery's script shares with the browser.
+// Explore page shares with the browser.
 //
 // Two ways to fail, on purpose two outcomes. A catalog that does not answer (network, HTTP error) throws, so the
 // build fails and the published site stays. A catalog that answers but cannot be read is a state the pages show.

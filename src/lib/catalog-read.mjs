@@ -1,5 +1,5 @@
 // Reading the catalog: botmaker-catalog's generated catalog.json, the file Studio reads, as rows the pages show.
-// Plain code with no Node import, because the gallery's script runs it in the browser too; the build loads the
+// Plain code with no Node import, because the Explore page runs it in the browser too; the build loads the
 // file through catalog.mjs.
 //
 // A catalog that answers but cannot be read — another schema, not JSON — is a state the pages show ("the catalog

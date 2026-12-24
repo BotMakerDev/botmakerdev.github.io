@@ -4,8 +4,8 @@ description: Start a plugin from the example, try it in Studio before releasing 
 ---
 
 A plugin teaches Studio new tricks: blocks, value editors, windows of its own, overlays while a program runs,
-assistant tools. The [Plugins](/plugins/) page shows what each kind looks like. This guide gets one from nothing to
-listed. You need Java (JDK 25 or newer), Maven and `gh`; `botmaker doctor` checks all three.
+assistant tools. [What a plugin can add](/docs/how-to/add-a-plugin/#what-a-plugin-can-add) says what each kind is. This
+guide gets one from nothing to listed. You need Java (JDK 25 or newer), Maven and `gh`; `botmaker doctor` checks all three.
 
 ## 1. Start from the example
 

@@ -1,6 +1,6 @@
 ---
 title: Run a bot
-description: Open a bot from the Gallery in BotMaker, or its .bmk file, and run it without editing anything.
+description: Open a bot from Explore in BotMaker, or its .bmk file, and run it without editing anything.
 ---
 
 A published bot comes as one file, `<name>-<version>.bmk`. Open it in BotMaker and the bot shows in **My bots**,
@@ -21,13 +21,16 @@ The same file opens on Linux and Windows.
 A bot that plays an Android game also needs an emulator on your computer:
 [Set up Android games](/docs/how-to/set-up-android-games/) says which one, and how to get it.
 
-## Open it from the Gallery
+## Open it from Explore
 
-In the [Gallery](/gallery/), a bot whose author published a file has an **Open in Studio** button. It hands the bot
+In [Explore](/explore/), a bot whose author published a file has an **Open in Studio** button. It hands the bot
 to BotMaker, which gets the file itself: nothing lands in your downloads. Your browser may ask first whether to open
 BotMaker; allow it. If nothing opens, the card says "Didn't open? Install BotMaker Studio": BotMaker is not
 installed, or, on Windows, it has not been started once since it was installed (its first start registers the
 links).
+
+On a phone, or from another computer, press **Send to my PC** instead and pick the PC: Studio there offers to open the
+bot. Sign in to the same [account](/account/) in the browser and in that Studio first.
 
 A bot without the button was released without a file: start a project from it in Studio instead (**＋ New bot**,
 then the bot). When the author deleted the release, its card says "This release is no longer available."

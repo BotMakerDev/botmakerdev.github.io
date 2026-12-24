@@ -27,9 +27,10 @@ test('the computer\'s side has both systems, readable without JavaScript', { ski
 test('the phone\'s side has the code to scan, and the buttons a phone presses', { skip }, () => {
   const phone = block(read('download/index.html'), 'phone-app');
   assert.match(phone, /<svg/);
-  // F-Droid itself first: without it the next button opens nothing.
-  assert.ok(phone.indexOf('href="https://f-droid.org/F-Droid.apk"') > 0);
-  assert.ok(phone.indexOf('href="https://f-droid.org/F-Droid.apk"') < phone.indexOf('href="fdroidrepos:'));
+  // F-Droid itself first: without it the next button opens nothing. Its page, never the file (2026-12-24, the user's call).
+  assert.ok(phone.indexOf('href="https://f-droid.org/"') > 0);
+  assert.ok(phone.indexOf('href="https://f-droid.org/"') < phone.indexOf('href="fdroidrepos:'));
+  assert.doesNotMatch(phone, /f-droid\.org\/[^"]*\.apk/);
   assert.match(phone, /href="fdroidrepos:\/\/botmakerhub\.com\/fdroid\/repo\?fingerprint=[0-9A-F]{64}"/);
   assert.match(phone, /href="obtainium:\/\/app\//);
   assert.match(phone, /href="[^"]+\/botmaker\.apk"/);

@@ -34,7 +34,7 @@ into a workshop for bots that play games. This page is the map: which part does 
 | **Basics** | A small plugin with editors for everyday Java values: durations, times, dates, colours. |
 | **Run log and reports** | Each run writes a `run.jsonl`; Studio's *Reports* and the `botmaker reports` command read it back as charts and issues. |
 | **`botmaker` command** | Creates and publishes plugins and bots, checks catalog entries, and bridges an AI assistant to a running core. |
-| **Catalog** | One list of published bots and plugins, each release pinned by commit and checksum. A machine checks every listing; Studio's *Get more bots* and this site's Gallery read it. |
+| **Catalog** | One list of published bots and plugins, each release pinned by commit and checksum. A machine checks every listing; Studio's *Get more bots* and this site's [Explore](/explore/) read it. |
 
 ## From a block to a run
 

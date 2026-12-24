@@ -27,7 +27,7 @@ page_text() {
 }
 
 # Both forms in one sweep: href="…" and a bare address inside a <pre><code> snippet.
-# An address inside an attribute's JSON (the gallery's data-rows) ends at its escaped quote.
+# An address inside an attribute's JSON (Explore's data-props) ends at its escaped quote.
 mapfile -t urls < <(page_text | grep -oE 'https?://[^"'"'"' <)]+' | sed 's/&quot;.*$//; s/[.,]$//' \
   | grep -vE '^https?://(www\.)?w3\.org/' | sort -u)
 

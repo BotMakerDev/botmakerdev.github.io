@@ -4,12 +4,12 @@
 import { ACCOUNT, GITHUB, SECTIONS, isCurrent } from '../lib/nav.mjs';
 
 const path = Astro.url.pathname;
-const current = (href: string) => (isCurrent(path, href) ? 'page' : undefined);
+const current = (section: { href: string; also?: string[] }) => (isCurrent(path, section) ? 'page' : undefined);
 ---
 
 <nav class="sections" aria-label="Site">
-  {SECTIONS.map((s) => <a href={s.href} aria-current={current(s.href)}>{s.label}</a>)}
+  {SECTIONS.map((s) => <a href={s.href} aria-current={current(s)}>{s.label}</a>)}
 </nav>
 <slot />
 <a class="gh" href={GITHUB}>GitHub</a>
-<a class="to-account" href={ACCOUNT} aria-current={current(ACCOUNT)}>Sign in</a>
+<a class="to-account" href={ACCOUNT} aria-current={current({ href: ACCOUNT })}>Sign in</a>

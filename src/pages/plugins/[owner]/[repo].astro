@@ -6,6 +6,7 @@
 import Site from '../../../layouts/Site.astro';
 import Figure from '../../../components/Figure.astro';
 import { RANK_LABEL, loadCatalog, withFiles } from '../../../lib/catalog.mjs';
+import { EXPLORE_PLUGINS } from '../../../lib/nav.mjs';
 import { WRITTEN } from '../../../lib/written.mjs';
 import { letterOf } from '../../../scripts/gallery.mjs';
 import { ownerOf, publisherPath } from '../../../lib/publishers.mjs';
@@ -35,7 +36,7 @@ const features = front?.features ?? [];
 <Site title={name} description={lede || `${name}, a BotMaker plugin.`}>
   <section class="first">
     <div class="wrap">
-      <p class="eyebrow"><a href="/plugins/">Plugins</a> / {name}</p>
+      <p class="note back"><a href={EXPLORE_PLUGINS}>All plugins</a></p>
       <div class="phead">
         <span class="gicon" aria-hidden="true">{letterOf(name)}{plugin?.icon && <img src={plugin.icon} alt="" width="44" height="44" />}</span>
         <h1>{front ? <>{front.headline}<br /><em>{front.emphasis}</em></> : name}</h1>
@@ -65,7 +66,6 @@ const features = front?.features ?? [];
   {plugin && (
     <section class="last">
       <div class="wrap">
-        <p class="eyebrow">From the catalog</p>
         <h2>Releases</h2>
         <p class="note">Newest first. Each release is pinned to the commit it was built from.</p>
         <ol class="releases">
