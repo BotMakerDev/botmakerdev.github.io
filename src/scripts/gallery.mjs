@@ -8,6 +8,7 @@
 import { CATALOG_URL, PLATFORM_LABEL, RANK_LABEL, readCatalog } from '../lib/catalog-read.mjs';
 import { el } from './dom.mjs';
 import { sendButton } from './send-to-pc.mjs';
+import { DOWNLOAD } from '../lib/nav.mjs';
 import { ownerOf, publisherPath } from '../lib/publishers.mjs';
 
 /**
@@ -36,8 +37,8 @@ export const openLink = (repo) => `botmaker://run/${repo}`;
 export const pagePath = (repo) => `/plugins/${repo}/`;
 const repoUrl = (repo) => `https://github.com/${repo}`;
 
-/** The install page, which the Open line sends to: a link or a `.bmk` opens only where BotMaker is installed. */
-export const INSTALL = '/install/';
+/** The Download page, which the Open line sends to: a link or a `.bmk` opens only where BotMaker is installed. */
+export const INSTALL = DOWNLOAD;
 export const GONE = 'This release is no longer available.';
 
 /** How long a click on Open in Studio waits for the page to lose focus before it says Studio did not open. */

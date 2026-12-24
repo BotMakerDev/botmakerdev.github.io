@@ -327,8 +327,8 @@ botmaker studio update [--check] [--studio=<path>]
 ```
 
 Update the installed Studio to its latest release, the way it was installed: the rpm or deb from its `dnf` or
-`apt` repository (or the release's package when there is none), the AppImage replaced in place, the MSI run, the
-`.app` replaced from the dmg. Each download is checked against the release's `checksums_sha256.txt`. Root is
+`apt` repository (or the release's package when there is none), the AppImage replaced in place, or the MSI
+run. Each download is checked against the release's `checksums_sha256.txt`. Root is
 asked by `sudo` at a terminal, else `pkexec`. It refuses while Studio runs. `--check` says the installed and latest
 versions and how it would update, and installs nothing. Studio's *Help ▸ Check for Updates* does the same.
 

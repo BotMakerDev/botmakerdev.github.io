@@ -3,8 +3,10 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { DARK, LIGHT } from './src/lib/code-themes.mjs';
 import { sidebar } from './src/lib/docs-parts.mjs';
+import { DOWNLOAD } from './src/lib/nav.mjs';
+import { PAGES } from './src/lib/tools.mjs';
 
-// The site lives at the organization's Pages root. The four project sites (/botmaker-studio/,
+// The site lives at the organization's Pages root, under its own domain. The four project sites (/botmaker-studio/,
 // /botmaker-cli/, /botmaker-dashboard/, /botmaker-remote-server/) are served from the same origin by
 // their own repositories: nothing here may be emitted under those paths (test/reserved-paths.test.mjs).
 //
@@ -12,10 +14,12 @@ import { sidebar } from './src/lib/docs-parts.mjs';
 // site's two looks: the same tokens (starlight.css maps Starlight's properties onto them), the site's header,
 // and the site's theme toggle in place of Starlight's select, so one light/dark choice holds on every page.
 export default defineConfig({
-  site: 'https://botmakerdev.github.io',
+  site: PAGES,
   trailingSlash: 'always',
-  // A plugin's page was named by its id until the catalog's schema 5 (2026-10-27) named plugins by repository.
   redirects: {
+    // The page's name until 2026-12-24 (test/redirects.test.mjs).
+    '/install/': DOWNLOAD,
+    // A plugin's page was named by its id until the catalog's schema 5 (2026-10-27) named plugins by repository.
     '/plugins/com.botmaker.sdk/': '/plugins/BotMakerDev/botmaker-sdk/',
     '/plugins/com.botmaker.basics/': '/plugins/BotMakerDev/botmaker-plugin-basics/',
   },

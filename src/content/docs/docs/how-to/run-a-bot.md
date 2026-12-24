@@ -14,9 +14,12 @@ ready to run. You do not need to edit it, or to know Java.
 
 ## Before you start
 
-[Install BotMaker](/install/). The `.bmk` holds the bot's sources and the libraries it runs with; the parts that
-depend on your system (screen capture, reading text, mouse and keyboard) come from the installed BotMaker. The same
-file opens on Linux, Windows and macOS.
+[Download BotMaker](/download/) and install it. The `.bmk` holds the bot's sources and the libraries it runs with; the
+parts that depend on your system (screen capture, reading text, mouse and keyboard) come from the installed BotMaker.
+The same file opens on Linux and Windows.
+
+A bot that plays an Android game also needs an emulator on your computer:
+[Set up Android games](/docs/how-to/set-up-android-games/) says which one, and how to get it.
 
 ## Open it from the Gallery
 
@@ -54,7 +57,7 @@ time.
 ## Run it
 
 The bot then shows in **My bots**. **▶ Run** opens its Run window: the settings its author offers, the bot's
-status ("Ready — game window found"), and **▶ Start**. Press **Pause** (F12 on a Mac) to stop it. The values you
+status ("Ready — game window found"), and **▶ Start**. Press **Pause** to stop it. The values you
 set are kept, and applied again when you open a newer version of the same bot.
 
 To change the bot, choose **Edit in Studio** on its card. BotMaker gets the author's project at that version,

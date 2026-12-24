@@ -1,6 +1,6 @@
 # botmakerdev.github.io
 
-The BotMaker website: <https://botmakerdev.github.io/>. Home (with a demo editor), Install, Plugins,
+The BotMaker website: <https://botmakerhub.com/>. Home (with a demo editor), Download, Plugins,
 Gallery and the docs, in one Astro site. Design: the umbrella's
 `docs/superpowers/specs/2026-12-24-website-redesign-design.md`; plan:
 `docs/superpowers/plans/2026-12-24-website-redesign.md`.
@@ -42,7 +42,10 @@ relay's origin list. Each page's CSP is a meta tag (`src/components/AccountHead.
 
 ## Where the data comes from
 
-- `src/data/tools.json`: the tools `/install/` lists, the only file to edit when that changes.
+- `src/data/tools.json`: what there is to install, the only file to edit when that changes.
+- `src/lib/installs.mjs`: each of them with its version and commands, read once per build. `/download/` shows the short
+  way, `/docs/how-to/install-studio/` every other one. `/download/` follows what it is read on, by CSS: a phone gets
+  the app first, with buttons; a computer gets Studio first, and a code to scan for the app.
 - `src/lib/versions.mjs`: each tool's version, from its repository's latest GitHub release.
 - `src/lib/tools.mjs`: the dnf, apt and download snippets, derived from the addresses every project page
   publishes, the Download buttons' release files (`downloads` in `tools.json`), and the check that one key

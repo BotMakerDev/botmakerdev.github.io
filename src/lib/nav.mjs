@@ -2,12 +2,12 @@
 // site's header, the docs' header and the docs' phone menu cannot disagree, and a docs page that moves is
 // changed here once.
 
-export const DOWNLOAD = '/install/';
+export const DOWNLOAD = '/download/';
 export const PHONE_APP = `${DOWNLOAD}#phone-app`;
 export const EXPLORE = '/gallery/';
 
 export const SECTIONS = [
-  { href: DOWNLOAD, label: 'Install' },
+  { href: DOWNLOAD, label: 'Download' },
   { href: EXPLORE, label: 'Gallery' },
   { href: '/plugins/', label: 'Plugins' },
   { href: '/docs/', label: 'Docs' },
@@ -21,7 +21,9 @@ export const GITHUB = 'https://github.com/BotMakerDev/botmaker-studio';
 
 export const GUIDES = {
   firstProgram: '/docs/tutorials/first-program/',
+  install: '/docs/how-to/install-studio/',
   makePlugin: '/docs/how-to/make-a-plugin/',
+  phone: '/docs/how-to/follow-from-your-phone/',
   publishBot: '/docs/how-to/publish-a-bot/',
   runBot: '/docs/how-to/run-a-bot/',
 };

@@ -8,7 +8,8 @@ it, start another, or take over with your finger.
 
 ## Get the app
 
-The [install page](/install/#phone-app) has a code to scan for F-Droid, a button for Obtainium, and the file itself.
+Open the [Download page](/download/#phone-app) on your phone: one button gets F-Droid, the next adds BotMaker to it. It
+also has a link for Obtainium, and the file itself. On your computer, the same page shows a code to scan from F-Droid.
 F-Droid and Obtainium also keep the app up to date.
 
 ## Connect the phone

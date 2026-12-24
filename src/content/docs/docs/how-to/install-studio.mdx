@@ -1,0 +1,105 @@
+---
+title: Install Studio
+description: Every way to install BotMaker Studio on Linux and Windows, the botmaker command, and the phone app.
+---
+
+import { Code } from '@astrojs/starlight/components';
+import { app, cli, everything, studio } from '../../../../lib/installs.mjs';
+
+The [Download page](/download/) has the short way: one command on Linux, one button on Windows. This page has the
+others. Studio brings its own Java, so there is nothing else to install first.
+
+## Linux
+
+### One command
+
+For Fedora, RHEL, Debian, Ubuntu and their relatives:
+
+<Code code={studio.oneCommand} lang="sh" wrap />
+
+It adds BotMaker's package repositories for `dnf` or `apt`, then installs Studio and the `botmaker` command it needs.
+Studio then updates with your system.
+
+### By hand
+
+The same repositories, added by you. On Fedora, RHEL and CentOS Stream:
+
+<Code code={studio.dnf} lang="sh" />
+
+On Debian and Ubuntu:
+
+<Code code={studio.apt} lang="sh" />
+
+### Arch
+
+{studio.arch
+  ? <><p>From the Arch User Repository, with <code>yay</code> or any other AUR helper:</p><Code code={studio.arch} lang="sh" /></>
+  : <p>Use <a href="#the-appimage">the AppImage</a>.</p>}
+
+### The AppImage
+
+For any other distribution, on x86-64. It needs no root, and updates itself from inside Studio.
+<a href={studio.appImage.url}>Download the AppImage</a>, or let a terminal download it, make it runnable and start it:
+
+<Code code={studio.appImage.commands} lang="sh" />
+
+## Windows
+
+<a href={studio.msi.url}>Download the installer</a>, for 64-bit Windows 10 and 11, and run it. BotMaker Studio is then in
+the Start menu.
+
+## Update Studio
+
+*Help ▸ Check for Updates* updates Studio the way it was installed, and checks the download against the release's
+checksums first. With Studio closed, `botmaker studio update` does the same; add `--check` to only see where it stands.
+
+Every file of this version is on <a href={studio.release}>its release page</a>, with
+<a href={studio.checksums}>the SHA-256 checksums</a>.
+
+## The botmaker command
+
+The command makes, checks and publishes bots and plugins from a terminal. Studio's Linux packages bring it along. On its
+own, on Fedora and RHEL:
+
+<Code code={cli.dnf} lang="sh" />
+
+On Debian and Ubuntu:
+
+<Code code={cli.apt} lang="sh" />
+
+{cli.arch && <><p>On Arch:</p><Code code={cli.arch} lang="sh" /></>}
+
+On any system with [JBang](https://www.jbang.dev/), without installing it:
+
+```sh
+jbang botmaker@BotMakerDev
+```
+
+[The botmaker command](/docs/reference/cli/) lists what it does.
+
+## Everything at once
+
+Every BotMaker repository, then every packaged tool. Drop a name from the last line to leave that tool out. On Fedora
+and RHEL:
+
+<Code code={everything.dnf} lang="sh" />
+
+On Debian and Ubuntu:
+
+<Code code={everything.apt} lang="sh" />
+
+The repositories carry the latest version only. Older ones stay on the release pages of
+<a href={studio.releases}>Studio</a> and <a href={cli.releases}>the command</a>.
+
+## The phone app
+
+The [Download page](/download/#phone-app) has the code to scan and, opened on your phone, the buttons. To type the
+F-Droid repository's address instead, in *Settings ▸ Repositories ▸ +*:
+
+<Code code={app.fdroid.address} lang="text" wrap />
+
+Every version's file is on <a href={app.releases}>the app's release page</a>.
+
+Next: [run a bot](/docs/how-to/run-a-bot/) someone made, or build your own with
+[your first program](/docs/tutorials/first-program/). To work with Claude Code or another AI tool, see
+[Claude Code and other AI tools](/docs/how-to/use-ai-tools/).

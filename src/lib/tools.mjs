@@ -10,7 +10,8 @@ import { createHash } from 'node:crypto';
 import { renderSVG } from 'uqr';
 import { OWNER } from './versions.mjs';
 
-export const PAGES = 'https://botmakerdev.github.io';
+/** The site's own address, and the project sites' under it. botmakerdev.github.io, the one before, redirects here. */
+export const PAGES = 'https://botmakerhub.com';
 
 const KEYRING = '/etc/apt/keyrings/botmaker.asc';
 
@@ -83,11 +84,6 @@ export async function aurListed(names, { fetch = globalThis.fetch } = {}) {
 export function aurSnippet({ aur }) {
   if (!aur) throw new Error('no AUR package named');
   return `yay -S ${aur}`;
-}
-
-/** Downloads a release asset of the latest release. */
-export function downloadSnippet({ repo, asset }) {
-  return `curl -fLO ${assetUrl({ repo, asset })}`;
 }
 
 /**
@@ -185,12 +181,4 @@ export async function assertOneSigningKey(repos, { fetch = globalThis.fetch, pag
       throw new Error(`${repo} is signed by a different key than ${first.repo}: the one-keyring apt block would be wrong`);
     }
   }
-}
-
-/** tools.json's text with `backticks` as code; the page renders both as text, never as HTML. */
-export function withCode(line) {
-  return line
-    .split('`')
-    .map((text, i) => ({ code: i % 2 === 1, text }))
-    .filter((part) => part.text !== '');
 }

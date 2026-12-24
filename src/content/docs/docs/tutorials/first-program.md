@@ -16,8 +16,8 @@ nothing but Studio: it brings its own Java.
 
 ## 1. Install Studio
 
-Open the [install page](/install/). It picks your system and shows the one download or command you need. Install
-Studio, then start it.
+Open the [Download page](/download/) on your computer. It picks your system and shows the one download or command you
+need. Install Studio, then start it.
 
 ## 2. Start a blank project
 

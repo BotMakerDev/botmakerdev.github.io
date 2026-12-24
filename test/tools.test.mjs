@@ -2,13 +2,18 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  dnfSnippet, aptSnippet, download, appImageSnippet, downloadSnippet, allInOne, assertOneSigningKey, withCode,
-  requiredTools, installerSnippet, aurSnippet, aurListed, obtainiumLink, fdroidRepo, qrCode, assetUrl,
+  PAGES, dnfSnippet, aptSnippet, download, appImageSnippet, allInOne, assertOneSigningKey, requiredTools, installerSnippet, aurSnippet, aurListed, obtainiumLink, fdroidRepo, qrCode, assetUrl,
 } from '../src/lib/tools.mjs';
 import { systemOf } from '../src/lib/system.mjs';
 
 const pages = 'https://botmakerdev.github.io';
 const { tools } = JSON.parse(readFileSync(new URL('./fixtures/tools.json', import.meta.url), 'utf8'));
+
+test('the commands name the site\'s own address', () => {
+  assert.equal(PAGES, 'https://botmakerhub.com');
+  assert.equal(installerSnippet({ repo: 'botmaker-studio' }),
+    'curl -fsSL https://botmakerhub.com/botmaker-studio/install.sh | sudo bash');
+});
 
 test('the dnf snippet is derived from the repository and the package', () => {
   assert.equal(
@@ -85,13 +90,6 @@ test('the AppImage snippet downloads, makes runnable and starts the file', () =>
   assert.equal(
     appImageSnippet({ name: 'A.AppImage', url: 'https://example.org/A.AppImage' }),
     'curl -fLO https://example.org/A.AppImage\nchmod +x A.AppImage\n./A.AppImage',
-  );
-});
-
-test('a release asset downloads from the latest release', () => {
-  assert.equal(
-    downloadSnippet({ repo: 'botmaker-pilot', asset: 'botpilot.apk' }),
-    'curl -fLO https://github.com/BotMakerDev/botmaker-pilot/releases/latest/download/botpilot.apk',
   );
 });
 
@@ -176,21 +174,11 @@ test('a repository with no signing key fails', async () => {
   );
 });
 
-test('backticks become code, the rest stays text', () => {
-  assert.deepEqual(withCode('No install: `jbang botmaker@BotMakerDev`.'), [
-    { code: false, text: 'No install: ' },
-    { code: true, text: 'jbang botmaker@BotMakerDev' },
-    { code: false, text: '.' },
-  ]);
-  assert.deepEqual(withCode('<b>plain</b>'), [{ code: false, text: '<b>plain</b>' }]);
-});
-
 test('the visitor\'s system is guessed from the platform, Linux by default', () => {
   assert.equal(systemOf('Win32'), 'windows');
   assert.equal(systemOf('Windows'), 'windows');
-  assert.equal(systemOf('MacIntel'), 'macos');
-  assert.equal(systemOf('macOS'), 'macos');
   assert.equal(systemOf('Linux x86_64'), 'linux');
+  assert.equal(systemOf('MacIntel'), 'linux');
   assert.equal(systemOf(''), 'linux');
   assert.equal(systemOf(undefined), 'linux');
 });

@@ -7,6 +7,18 @@ Everything about a project's plugins is in one window: **Project ▸ Plugins & L
 **Installed** (what the project uses), **Browse** (what the catalog lists) and **Libraries** (ordinary Maven
 dependencies). The [Plugins](/plugins/) page says what each plugin brings.
 
+## What a plugin can add
+
+Studio on its own knows Java. A plugin brings a whole field with it, and what it adds to your program is still Java you
+can read:
+
+- **New blocks:** a group of its own in the palette.
+- **Value editors:** pick a picture, a duration or a screen instead of typing it.
+- **Windows of their own:** maps, canvases and recorders that edit your program for you.
+- **Overlays while it runs:** see what your program sees (matches, steps and timings), drawn live over the game.
+- **Assistant tools:** Claude can use the plugin's features in Studio, and you see every change.
+- **Upgrades that repair:** when a plugin changes, Studio carries your program over and marks what to check.
+
 <figure class="shot">
   <img class="only-light" src="/shots/plugins-light.webp" alt="The Installed tab of Plugins &amp; Libraries: the SDK with its version, an Upgrade button and Remove, and Basics, which comes with it." loading="lazy" />
   <img class="only-dark" src="/shots/plugins-dark.webp" alt="" loading="lazy" />

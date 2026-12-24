@@ -96,8 +96,7 @@ Open ⚙ **Bot Settings**, section **Run the game in**:
   one is already open on your desktop, Studio offers to close it before the launch.
 - **My desktop:** you watch the bot work, and share the screen with it. Events go to the game's window; if a game
   ignores them, tick **Take over the mouse and keyboard**, and the pointer moves to each click and back.
-- **A virtual machine** (Windows, and a Mac with Apple Silicon and macOS 14 or later): the game runs in a virtual
-  machine Studio set up, and you keep using your computer. On an older Mac, the game runs on your desktop.
+- **A virtual machine** (Windows): the game runs in a virtual machine Studio set up, and you keep using your computer.
 
 ## Who picks, the author or the runner
 

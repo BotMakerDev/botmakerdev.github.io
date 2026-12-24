@@ -163,8 +163,8 @@ test('a bot row with a .bmk shows Open in Studio, Download .bmk, the install lin
   const missed = nodes.find((node) => node.attributes?.['data-missed'] === 'someone/farm-bot');
   assert.equal(missed.attributes.hidden, '');
   assert.equal(missed.textContent, 'Didn\'t open? Install BotMaker Studio');
-  assert.equal(all(missed).find((node) => node.tagName === 'A').attributes.href, '/install/');
-  assert.equal(hrefs.filter((href) => href === '/install/').length, 2);
+  assert.equal(all(missed).find((node) => node.tagName === 'A').attributes.href, '/download/');
+  assert.equal(hrefs.filter((href) => href === '/download/').length, 2);
   const img = nodes.find((node) => node.tagName === 'IMG');
   assert.equal(img.attributes.src, 'https://raw.githubusercontent.com/someone/farm-bot/abc1234/icon.png');
   assert.equal(img.attributes.alt, '');

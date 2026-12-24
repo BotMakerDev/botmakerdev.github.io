@@ -86,7 +86,7 @@ with **▶ Run the bot's plan** (`Bot.run(Sdk.class)`). Add it. Pick `COLLECT` u
 then run.
 
 The run overlay draws over the game what the bot matched and where it clicked, and lists its steps. To stop the
-bot at any moment, from anywhere, press **Pause** (**F12** on a Mac); **View ▸ Stop Key** changes the key.
+bot at any moment, from anywhere, press **Pause**; **View ▸ Stop Key** changes the key.
 
 ## What next
 
