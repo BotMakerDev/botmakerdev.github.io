@@ -1,8 +1,6 @@
 ---
 title: Migration rules
 description: How a plugin removes or reshapes a public element over two releases, and how to write the @Migrate rule that carries bots across.
-sidebar:
-  order: 11
 ---
 
 A bot calls your plugin's public API as ordinary Java. When you rename, reshape or remove a public method,

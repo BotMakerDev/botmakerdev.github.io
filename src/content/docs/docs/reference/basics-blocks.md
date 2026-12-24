@@ -1,8 +1,6 @@
 ---
 title: What Basics adds
 description: The value types and editors the Basics plugin brings to Studio.
-sidebar:
-  order: 2
 ---
 
 [Basics](/plugins/BotMakerDev/botmaker-plugin-basics/) adds no blocks. It adds fourteen of Java's own value types, each with an

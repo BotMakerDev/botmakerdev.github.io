@@ -1,8 +1,6 @@
 ---
 title: Your first game bot with the SDK
 description: A bot that plays the repetitive part of a game, built with the BotMaker SDK plugin.
-sidebar:
-  order: 2
 ---
 
 In this tutorial you will make a bot that comes back to a game every ten minutes and clicks its reward button. You need Studio, a game you can start on this computer, and about twenty minutes. If you have never used

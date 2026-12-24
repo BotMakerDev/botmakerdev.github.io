@@ -1,8 +1,6 @@
 ---
 title: Your first program
 description: Install Studio, start a blank project, add a few blocks, look at the Java they are, and run it.
-sidebar:
-  order: 1
 ---
 
 In this tutorial you will make a program that prints a line three times. It takes about ten minutes, and you need

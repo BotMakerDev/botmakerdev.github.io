@@ -1,8 +1,6 @@
 ---
 title: Blocks of the SDK
 description: Every block the SDK plugin adds, with the Java call it writes.
-sidebar:
-  order: 3
 ---
 
 The [BotMaker SDK](/plugins/BotMakerDev/botmaker-sdk/) adds its blocks to the block menu under **FROM PLUGINS ▸

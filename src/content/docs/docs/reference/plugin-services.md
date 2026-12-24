@@ -1,8 +1,6 @@
 ---
 title: Lifecycle and services
 description: What a plugin does when a project opens and closes, how it says whether a bot can start, and the StudioServices Studio hands it.
-sidebar:
-  order: 10
 ---
 
 A plugin is constructed once and serves every project in turn. Studio tells it when a project opens and closes, and

@@ -1,8 +1,6 @@
 ---
 title: Map a game's screens
 description: Tell an SDK bot which screen the game shows, what each button does and what its looks mean.
-sidebar:
-  order: 7
 ---
 
 A bot made with the [SDK](/plugins/BotMakerDev/botmaker-sdk/) walks its game by a map: its `Screens` class, one

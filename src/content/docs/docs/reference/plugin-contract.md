@@ -1,8 +1,6 @@
 ---
 title: The plugin contract
 description: The interfaces a plugin implements and the services Studio hands it.
-sidebar:
-  order: 4
 ---
 
 `botmaker-studio-api` is the contract between Studio and a plugin: interfaces, records and annotations, with no

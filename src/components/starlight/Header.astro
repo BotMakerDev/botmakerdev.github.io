@@ -1,7 +1,9 @@
 ---
-// Starlight's header replaced by the site's, with Starlight's search in it. Under 50rem the sections, GitHub
-// and the toggle move into the docs menu (MobileMenuFooter.astro), next to the sidebar.
+// Starlight's header replaced by the site's, with Starlight's search in it, and the docs' readers under it. Under
+// 50rem the sections, GitHub and the toggle move into the docs menu (MobileMenuFooter.astro), next to the sidebar;
+// the readers stay, and scroll sideways.
 import Search from 'virtual:starlight/components/Search';
+import Readers from '../docs/Readers.astro';
 import SiteBar from '../SiteBar.astro';
 ---
 
@@ -10,3 +12,4 @@ import SiteBar from '../SiteBar.astro';
     <Search slot="search" />
   </SiteBar>
 </div>
+<Readers />

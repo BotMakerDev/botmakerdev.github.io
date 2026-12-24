@@ -1,8 +1,6 @@
 ---
 title: Assistant tools
 description: Tools a plugin offers the AI assistant that drives Studio, their parameter records, and the ▶ Try entry.
-sidebar:
-  order: 9
 ---
 
 Studio serves its own tools to an AI assistant over MCP: read the blocks, insert one, run the bot. What only your

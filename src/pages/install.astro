@@ -228,7 +228,7 @@ const systems = [
       <p class="lede">For publishing from a terminal, and for watching a run from a phone.</p>
       <div class="cards">
         {others.map((tool) => (
-          <article class="card">
+          <article class="card" id={tool.androidId && 'phone-app'}>
             <h3>{tool.name}</h3>
             {tool.version && <p class="version">{tool.version}</p>}
             <p><Rich text={tool.blurb} /></p>

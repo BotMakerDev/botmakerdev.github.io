@@ -1,0 +1,19 @@
+---
+// The bar under the docs' header: who the docs are for. Each reader leads to the first page of their part.
+import { PARTS, addressOf, firstPage, partOf } from '../../lib/docs-parts.mjs';
+
+const own = partOf(Astro.locals.starlightRoute.id);
+---
+
+<nav class="readers" aria-label="Parts of the docs">
+  {PARTS.map((part) => (
+    <a href={addressOf(firstPage(part))} aria-current={part === own ? 'true' : undefined}>{part.name}</a>
+  ))}
+</nav>
+
+<script>
+  // On a phone the bar is wider than the screen: start with the reader's own part in sight.
+  const bar = document.querySelector<HTMLElement>('.readers');
+  const own = bar?.querySelector<HTMLElement>('[aria-current]');
+  if (bar && own) bar.scrollLeft = own.offsetLeft - (bar.clientWidth - own.offsetWidth) / 2;
+</script>

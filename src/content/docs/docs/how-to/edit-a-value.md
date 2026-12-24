@@ -1,8 +1,6 @@
 ---
 title: Edit a value as the bot wrote it
 description: Read and change a value's calls with Expr, so a call, constant, parameter or comment your editor leaves alone stays in the bot.
-sidebar:
-  order: 7
 ---
 
 A bot writes your plugin's value as calls: `Greeting.to("world").times(2)`. Your editor or tool should change those

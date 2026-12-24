@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { DARK, LIGHT } from './src/lib/code-themes.mjs';
+import { sidebar } from './src/lib/docs-parts.mjs';
 
 // The site lives at the organization's Pages root. The four project sites (/botmaker-studio/,
 // /botmaker-cli/, /botmaker-dashboard/, /botmaker-remote-server/) are served from the same origin by
@@ -21,7 +22,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: 'BotMaker docs',
-      description: 'Tutorials, how-to guides, reference and explanation for BotMaker.',
+      description: 'BotMaker\'s docs, for running a bot, making a bot and making a plugin.',
       customCss: [
         '@fontsource-variable/archivo/wdth.css',
         '@fontsource-variable/jetbrains-mono/wght.css',
@@ -35,13 +36,9 @@ export default defineConfig({
         ThemeSelect: './src/components/starlight/ThemeSelect.astro',
         MobileMenuFooter: './src/components/starlight/MobileMenuFooter.astro',
       },
-      // Diátaxis: learning, doing, looking up, understanding — in that order.
-      sidebar: [
-        { label: 'Tutorials', items: [{ autogenerate: { directory: 'docs/tutorials' } }] },
-        { label: 'How-to guides', items: [{ autogenerate: { directory: 'docs/how-to' } }] },
-        { label: 'Reference', items: [{ autogenerate: { directory: 'docs/reference' } }] },
-        { label: 'Explanation', items: [{ autogenerate: { directory: 'docs/explanation' } }] },
-      ],
+      // By reader: every part here, and each page's menu cut down to its own by the middleware.
+      sidebar,
+      routeMiddleware: './src/docs-menu.ts',
       expressiveCode: {
         // Light first, the dark one also by the system setting: without JavaScript no data-theme is set, and the
         // code blocks follow the system setting like the tokens do.

@@ -1,8 +1,6 @@
 ---
 title: Blocks are Java
 description: Why a BotMaker program has no hidden format, and what that buys you.
-sidebar:
-  order: 1
 ---
 
 Most block editors keep your program in a format of their own and, at best, export code from it. BotMaker does the

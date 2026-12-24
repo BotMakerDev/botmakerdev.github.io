@@ -16,7 +16,6 @@ header.top .wrap,
   font-size: 16px;
 }
 header.top .wrap { min-height: 62px; }
-.docs-bar { height: 100%; }
 
 .logo {
   display: inline-flex;

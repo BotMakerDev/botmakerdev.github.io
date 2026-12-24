@@ -1,8 +1,6 @@
 ---
 title: Read your bot's reports
 description: See where your bot fails for the people who run it, and on your own computer, in Studio's Reports tab or with botmaker reports.
-sidebar:
-  order: 8
 ---
 
 A bot that gets stuck for someone else usually fails without a word. BotMaker keeps a log of each run and, with the

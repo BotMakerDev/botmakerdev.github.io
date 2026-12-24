@@ -1,8 +1,6 @@
 ---
 title: The botmaker command
 description: Every botmaker command and its options, from the commands' own help.
-sidebar:
-  order: 1
 ---
 
 `botmaker` has two nouns: `plugin` is what extends Studio, `bot` is what you build with it. Each can be created,

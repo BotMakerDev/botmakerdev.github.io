@@ -6,7 +6,9 @@
 :root {
   --sl-font: var(--font-body);
   --sl-font-mono: var(--font-mono);
-  --sl-nav-height: 62px;
+  --docs-bar-height: 62px;
+  --readers-height: 44px;
+  --sl-nav-height: calc(var(--docs-bar-height) + var(--readers-height));
 
   /* Starlight's scale runs from "white" (the strongest text) to "black" (the page), whatever the theme. */
   --sl-color-white: var(--fg);
@@ -40,6 +42,11 @@
   --sl-shadow-md: none;
 }
 
+/* A phone on its side: two bars would take a third of the screen. */
+@media (max-height: 30rem) {
+  :root { --docs-bar-height: 50px; --readers-height: 34px; }
+}
+
 body { background: var(--bg); }
 
 /* Headlines as the site's. */
@@ -70,6 +77,10 @@ body { background: var(--bg); }
   font-weight: 650;
   color: var(--fg);
 }
+/* A part with no groups lists its pages at the top level: pages all the same, not group names. */
+.sidebar-content a.large { font-weight: 400; color: var(--sl-color-gray-2); }
+.sidebar-content a.large:hover { color: var(--fg); }
+@media (min-width: 50rem) { .sidebar-content a.large { font-size: var(--sl-text-sm); } }
 .sidebar-content ul a[aria-current='page'],
 .sidebar-content ul a[aria-current='page']:hover,
 .sidebar-content ul a[aria-current='page']:focus {
@@ -92,14 +103,45 @@ site-search > button:hover { border-color: var(--accent); color: var(--fg); }
 dialog[aria-label] { border-radius: var(--radius); }
 .sl-menu-button { border-radius: var(--radius); }
 
-/* The docs index: each group a short ruled list. */
-.groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 40px; }
-/* Starlight spaces each block after the first; in a grid that drops every column but the first. */
-.sl-markdown-content .groups > section { margin: 0; border-top: 1px solid var(--line); padding-top: 4px; }
-.groups h2 { font-size: var(--sl-text-xl); margin-top: 0.5rem; }
-.groups ul { list-style: none; padding: 0; }
-.groups li { margin: 0.35rem 0; }
-@media (max-width: 50rem) { .groups { grid-template-columns: minmax(0, 1fr); } }
+/* Two bars in Starlight's one fixed header: the site's, and the docs' readers under it (docs/Readers.astro), edge to
+ * edge. --sl-nav-height is both, so all that Starlight places under its header clears them. */
+header.header { padding: 0; }
+.docs-bar { height: var(--docs-bar-height); padding-inline: var(--sl-nav-pad-x); }
+@media not all and (min-width: 50rem) {
+  [data-has-sidebar] .docs-bar { padding-inline-end: calc(var(--sl-nav-gap) + var(--sl-nav-pad-x) + var(--sl-menu-button-size)); }
+  .sl-menu-button { top: calc((var(--docs-bar-height) - var(--sl-menu-button-size)) / 2); }
+}
+.readers {
+  display: flex;
+  gap: 4px;
+  height: var(--readers-height);
+  padding-inline: calc(var(--sl-nav-pad-x) - 12px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* A shade at an edge with more behind it: the first two layers scroll with the links and cover it at the ends. */
+  --shade: color-mix(in srgb, var(--fg) 22%, transparent);
+  background:
+    linear-gradient(to right, var(--soft) 40%, transparent) left / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--soft) 40%, transparent) right / 40px 100% no-repeat local,
+    linear-gradient(to right, var(--shade), transparent) left / 14px 100% no-repeat scroll,
+    linear-gradient(to left, var(--shade), transparent) right / 14px 100% no-repeat scroll,
+    var(--soft);
+  border-block: 1px solid var(--line);
+}
+.readers a {
+  display: flex;
+  align-items: center;
+  padding: 3px 12px 0;
+  border-bottom: 3px solid transparent;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.readers a:hover { color: var(--fg); }
+.readers a[aria-current] { color: var(--fg); border-color: var(--accent); }
+.readers a:focus-visible { outline-offset: -3px; }
 
 /* A screenshot in a docs page: the light and the dark one, the page's theme showing its own (as .fig on the site),
    and the docs' videos. */

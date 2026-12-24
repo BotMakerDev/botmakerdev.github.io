@@ -1,8 +1,6 @@
 ---
 title: Declare a plugin's values
 description: Tell Studio what a new value is, how a person edits it, and which Java call it is written as.
-sidebar:
-  order: 6
 ---
 
 A bot holds your plugin's values as ordinary Java: `Greeting.to("world").times(3)`. Studio reads that call back into

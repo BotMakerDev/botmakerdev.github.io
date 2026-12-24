@@ -1,0 +1,45 @@
+---
+// The docs home's list: one row per part, its first page as a button and all its pages by their own titles.
+import { getCollection } from 'astro:content';
+import { PARTS, addressOf, firstPage, pagesOf } from '../../lib/docs-parts.mjs';
+
+const titles = new Map((await getCollection('docs')).map((page) => [page.id, page.data.title]));
+const titleOf = (page: string) => {
+  const title = titles.get(page);
+  if (!title) throw new Error(`src/lib/docs-parts.mjs names ${page}, which is not a page`);
+  return title;
+};
+---
+
+<div class="docs-parts not-content">
+  {PARTS.map((part) => (
+    <section>
+      <div>
+        <h2>{part.name}</h2>
+        <p>{part.says}</p>
+        <a class="start" href={addressOf(firstPage(part))}>Start: {titleOf(firstPage(part))}</a>
+      </div>
+      <ul>
+        {pagesOf(part).map((page) => <li><a href={addressOf(page)}>{titleOf(page)}</a></li>)}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style>
+  .docs-parts { margin-top: 34px; }
+  section { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px 36px; padding: 26px 0;
+    border-top: 1px solid var(--line); }
+  h2 { margin: 0; font-family: var(--font-head); font-size: 25px; font-weight: var(--head-weight);
+    font-stretch: var(--head-stretch); letter-spacing: -0.015em; line-height: 1.2; }
+  p { margin: 7px 0 0; color: var(--muted); }
+  .start { display: inline-block; margin-top: 14px; padding: 8px 14px; border: 1px solid var(--line);
+    border-radius: var(--radius); color: var(--accent-text); font-weight: 600; text-decoration: none; }
+  .start:hover { border-color: var(--accent); }
+  ul { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 26px; }
+  li { break-inside: avoid; padding: 4px 0; line-height: 1.35; }
+  li a { color: var(--accent-text); text-underline-offset: 3px; }
+  li a:hover { color: var(--fg); }
+  @media (max-width: 60rem) { section { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 34rem) { ul { columns: 1; } }
+</style>

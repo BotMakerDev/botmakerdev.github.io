@@ -50,6 +50,13 @@ relay's origin list. Each page's CSP is a meta tag (`src/components/AccountHead.
 - `src/lib/catalog.mjs`: botmaker-catalog's `catalog.json`, schema 4 only. Another schema shows as "the
   catalog could not be read"; a catalog that does not answer fails the build.
 
+## The docs, by reader
+
+`src/lib/docs-parts.mjs` lists the docs' pages in four parts, one per reader: run a bot, make a bot, make a plugin,
+and what serves everyone. The bar under the docs' header, the side menu (`src/docs-menu.ts` keeps a page's own part),
+previous/next and the docs home all come from it. A new page goes in one part, or `test/docs.test.mjs` fails. The
+folders under `src/content/docs/docs/` are addresses only: a page keeps its own when it changes parts.
+
 ## One design, light and dark
 
 `src/styles/tokens.css` holds it; dark changes colours and nothing else (`test/tokens.test.mjs`). The system

@@ -3,7 +3,7 @@
 // changed here once.
 
 export const DOWNLOAD = '/install/';
-export const PHONE_APP = `${DOWNLOAD}#android`;
+export const PHONE_APP = `${DOWNLOAD}#phone-app`;
 export const EXPLORE = '/gallery/';
 
 export const SECTIONS = [

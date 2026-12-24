@@ -1,8 +1,6 @@
 ---
 title: Toolbar items
 description: The buttons a plugin adds to Studio's toolbar and to the overlay editor, declared as data.
-sidebar:
-  order: 7
 ---
 
 A toolbar item is a button that opens one of your plugin's windows or does one action. Studio gives each plugin a

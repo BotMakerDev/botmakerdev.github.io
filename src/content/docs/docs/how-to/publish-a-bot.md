@@ -1,8 +1,6 @@
 ---
 title: Publish a bot
 description: Release your bot and list it in the catalog, from the command line or from Studio.
-sidebar:
-  order: 2
 ---
 
 Publishing makes a release of your bot on GitHub and lists it in the [catalog](/docs/explanation/catalog/). From

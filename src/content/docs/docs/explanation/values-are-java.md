@@ -1,8 +1,6 @@
 ---
 title: Values are Java
 description: Why a plugin's value is an ordinary call in the bot, and why Studio, not the plugin, writes it.
-sidebar:
-  order: 4
 ---
 
 A bot that clicks a picture holds that picture somewhere. Many tools would keep it in a file of their own, JSON or a

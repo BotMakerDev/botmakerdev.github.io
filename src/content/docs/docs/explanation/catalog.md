@@ -1,8 +1,6 @@
 ---
 title: The catalog, ranks and pinned releases
 description: How bots and plugins get listed, what the checks do and do not promise, and why every release is pinned.
-sidebar:
-  order: 2
 ---
 
 The [catalog](https://github.com/BotMakerDev/botmaker-catalog) is the list of published bots and plugins: the

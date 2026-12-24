@@ -1,8 +1,6 @@
 ---
 title: Slot editors
 description: The editors a plugin draws for one value, where Studio shows them, and the ValueContext they read and write through.
-sidebar:
-  order: 6
 ---
 
 A slot editor is the control a person edits one value with: a colour swatch instead of `0xFF00AA`, a region picker

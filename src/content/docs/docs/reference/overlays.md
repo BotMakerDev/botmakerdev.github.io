@@ -1,8 +1,6 @@
 ---
 title: Overlays
 description: A plugin's part of the overlay editor (targets, watched screen, tools, probes) and what it draws over a running bot.
-sidebar:
-  order: 8
 ---
 
 Studio has two overlays. The **overlay editor** is a panel docked beside the window a bot watches, where a person

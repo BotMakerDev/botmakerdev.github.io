@@ -1,8 +1,6 @@
 ---
 title: Add a plugin to a project
 description: Find a plugin, add it to a project, and keep it up to date.
-sidebar:
-  order: 4
 ---
 
 Everything about a project's plugins is in one window: **Project ▸ Plugins & Libraries…**. Its three tabs are

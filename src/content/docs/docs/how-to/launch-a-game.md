@@ -1,8 +1,6 @@
 ---
 title: Launch a game for a bot
 description: Tell an SDK bot which game to start and where it runs.
-sidebar:
-  order: 5
 ---
 
 A bot made with the [SDK](/plugins/BotMakerDev/botmaker-sdk/) starts its game before it plays. It starts it the way you

@@ -1,8 +1,6 @@
 ---
 title: Run a bot
 description: Open a bot from the Gallery in BotMaker, or its .bmk file, and run it without editing anything.
-sidebar:
-  order: 3
 ---
 
 A published bot comes as one file, `<name>-<version>.bmk`. Open it in BotMaker and the bot shows in **My bots**,
@@ -67,3 +65,6 @@ linked to them, so their later versions can still be merged in.
 An opened bot is unpacked into BotMaker's data folder, for running only. Only its newest version is kept: once a
 newer one opens and passes its check, the older one is deleted. **Remove from My bots** on its card deletes it; its settings stay,
 and opening it again brings it back.
+
+Next: [set up Android games](/docs/how-to/set-up-android-games/), when the bot plays one, or
+[follow the bot from your phone](/docs/how-to/follow-from-your-phone/).

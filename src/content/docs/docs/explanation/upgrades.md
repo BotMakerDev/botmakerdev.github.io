@@ -1,8 +1,6 @@
 ---
 title: How upgrades repair a program
 description: What happens to your program when a plugin it uses changes.
-sidebar:
-  order: 3
 ---
 
 A plugin is free to change between releases. It may rename a method, reshape a value, or delete a whole class.

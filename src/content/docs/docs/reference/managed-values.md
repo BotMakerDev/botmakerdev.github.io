@@ -1,8 +1,6 @@
 ---
 title: Managed values
 description: Values a plugin keeps in the bot's own Java, the three shapes they take, and how a plugin reads and changes them.
-sidebar:
-  order: 5
 ---
 
 A managed value is a value your plugin keeps **in the bot's own Java**: a parameter, the bot's settings, a set of pictures.

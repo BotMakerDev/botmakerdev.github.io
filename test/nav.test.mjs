@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ACCOUNT, GUIDES, SECTIONS, isCurrent } from '../src/lib/nav.mjs';
+import { ACCOUNT, GUIDES, PHONE_APP, SECTIONS, isCurrent } from '../src/lib/nav.mjs';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 const built = existsSync(dist);
@@ -14,6 +14,14 @@ test('every address of the menus is a page of the site, not a redirect', { skip:
     assert.ok(existsSync(page(href)), `${href} is not built`);
     assert.doesNotMatch(readFileSync(page(href), 'utf8'), /http-equiv="refresh"/, `${href} is a redirect`);
   }
+});
+
+test('the phone app\'s address leads to the app, not to the Android games', { skip: !built && 'dist/ not built' }, () => {
+  const [address, id] = PHONE_APP.split('#');
+  const html = readFileSync(page(address), 'utf8');
+  const from = html.indexOf(`id="${id}"`);
+  assert.notEqual(from, -1, `${address} has no #${id}`);
+  assert.match(html.slice(from, html.indexOf('</article>', from)), /botmaker\.apk/);
 });
 
 test('without JavaScript every section is still in the page\'s header', { skip: !built && 'dist/ not built' }, () => {

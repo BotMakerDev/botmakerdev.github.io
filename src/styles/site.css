@@ -172,6 +172,7 @@ section.last { border-bottom: 0; }
   flex-direction: column;
   min-width: 0;
 }
+.card[id] { scroll-margin-top: 80px; }  /* an address leads to it: clear the header that stays in place */
 .card p { margin: 8px 0 0; }
 .card .version { font: 12px var(--font-mono); color: var(--accent-text); margin-top: 4px; }
 .card .links { margin-top: auto; padding-top: 14px; display: flex; gap: 16px; font-size: 14px; }

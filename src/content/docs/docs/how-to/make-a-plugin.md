@@ -1,8 +1,6 @@
 ---
 title: Make and publish a plugin
 description: Start a plugin from the example, try it in Studio before releasing it, and list it in the catalog.
-sidebar:
-  order: 3
 ---
 
 A plugin teaches Studio new tricks: blocks, value editors, windows of its own, overlays while a program runs,

@@ -1,8 +1,6 @@
 ---
 title: How BotMaker fits together
 description: The parts of BotMaker, what each one does, and how a program goes from blocks to a run.
-sidebar:
-  order: 0
 ---
 
 BotMaker is a block editor for Java. You build a program from blocks in **Studio**; the program is an ordinary
