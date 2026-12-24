@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readCatalog } from '../src/lib/catalog.mjs';
 import {
-  OPEN_WAIT_MS, downloadLabel, filterRows, letterOf, mergeLive, renderRow, toRows, watchOpen,
+  OPEN_WAIT_MS, downloadLabel, filterRows, letterOf, mergeLive, pickForHome, renderRow, toRows, watchOpen,
 } from '../src/scripts/gallery.mjs';
 
 const v5 = () => JSON.parse(readFileSync(new URL('./fixtures/catalog-v5.json', import.meta.url), 'utf8'));
@@ -61,6 +61,24 @@ test('a plugin row shows its icon over its letter', () => {
   assert.equal(nodes.find((node) => node.tagName === 'IMG').attributes.src, sdk.icon);
   const { icon: _, ...plain } = basics;
   assert.ok(!all(renderRow(stubDocument(), plain)).some((node) => node.tagName === 'IMG'));
+});
+
+test('Home picks up to two bots, then up to two plugins, the most downloaded first', () => {
+  const row = (kind, name, downloads) => ({ kind, name, ...(downloads === undefined ? {} : { downloads }) });
+  const rows = [
+    row('bot', 'uncounted'), row('bot', 'few', 3), row('bot', 'many', 61), row('bot', 'also few', 3),
+    row('plugin', 'one'), row('plugin', 'two'), row('plugin', 'three'),
+  ];
+  const before = rows.map((r) => r.name);
+  assert.deepEqual(pickForHome(rows).map((r) => r.name), ['many', 'few', 'one', 'two']);
+  assert.deepEqual(rows.map((r) => r.name), before);
+  assert.deepEqual(pickForHome([row('bot', 'only')]).map((r) => r.name), ['only']);
+});
+
+test('Home picks nothing from an empty or unreadable catalog, nor from one without a bot', () => {
+  assert.deepEqual(pickForHome([]), []);
+  assert.deepEqual(pickForHome(toRows({ ok: false, reason: 'not JSON' })), []);
+  assert.deepEqual(pickForHome([{ kind: 'plugin', name: 'one' }]), []);
 });
 
 test('filterRows by kind', () => {

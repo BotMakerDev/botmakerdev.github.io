@@ -1,13 +1,10 @@
-// The demo editor on the home page: draws program.mjs's state into the markup index.astro renders, and runs it.
+// The demo editor on the home page: draws program.mjs's state into the markup DemoEditor.astro renders, and runs it.
 // Every text lands through textContent, never innerHTML. Nothing real runs: a run walks runSteps with a timer.
 
 import { BLOCKS, PLUGINS } from './blocks.mjs';
 import { START, add, flat, remove, runSteps, setValue, toJava, togglePlugin, tokens } from './program.mjs';
 
 const STEP_MS = 600;
-
-/** The pictures the fake game shows, and the score its match box says. */
-const SCORES = { COLLECT: '0.97', BATTLE: '0.93' };
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -21,7 +18,7 @@ function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-/** One Java line, coloured; index.astro builds the same spans without JavaScript. */
+/** One Java line, coloured; DemoEditor.astro builds the same spans without JavaScript. */
 export function javaLine(line) {
   const div = el('div', { class: 'ln' });
   for (const part of tokens(line)) div.append(part.kind ? el('span', { class: part.kind }, part.text) : part.text);
@@ -29,7 +26,7 @@ export function javaLine(line) {
   return div;
 }
 
-/** @param {HTMLElement} root the [data-demo] figure */
+/** @param {HTMLElement} root the [data-demo] box */
 export function mount(root) {
   const $ = (name) => root.querySelector(`[data-${name}]`);
   const palette = $('palette');
@@ -38,7 +35,6 @@ export function mount(root) {
   const out = $('console');
   const runButton = $('run');
   const game = $('game');
-  const editor = $('editor');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   let program = START;
@@ -124,9 +120,7 @@ export function mount(root) {
     drawPalette();
     drawStage();
     drawJava();
-    const sdk = program.plugins.has('sdk');
-    game.hidden = !sdk;
-    editor.classList.toggle('with-game', sdk);
+    game.hidden = !program.plugins.has('sdk');
     for (const box of root.querySelectorAll('[data-plugin]')) box.checked = program.plugins.has(box.dataset.plugin);
     if (key) (root.querySelector(`[data-key="${key}"]`) ?? stage).focus();
   }

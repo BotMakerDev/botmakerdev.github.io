@@ -1,0 +1,51 @@
+---
+// A few of the catalog's entries (pickForHome), each to the page that shows it: a plugin's own, a bot's publisher's.
+// Nothing to show, an unreadable catalog included, leaves the whole section out.
+import { EXPLORE } from '../../lib/nav.mjs';
+import { ownerOf, publisherPath } from '../../lib/publishers.mjs';
+
+interface Props {
+  rows: any[];
+}
+const { rows } = Astro.props;
+const says = (row: any) => row.description
+  || (row.downloads ? `${row.downloads} ${row.downloads === 1 ? 'download' : 'downloads'}` : '');
+---
+
+{rows.length > 0 && (
+  <section class="last" data-from-catalog>
+    <div class="wrap">
+      <div class="head">
+        <h2>Start from someone's bot</h2>
+        <a class="all" href={EXPLORE}>Explore all</a>
+      </div>
+      <ul>
+        {rows.map((row) => (
+          <li>
+            <a href={row.page ?? publisherPath(ownerOf(row.repo))} data-entry>
+              <b>{row.name}</b>
+              {says(row) && <span>{says(row)}</span>}
+              <span class="kind">{row.kind === 'bot' ? 'Bot' : 'Plugin'}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 28px; }
+  .all { color: var(--accent-text); font-weight: 600; text-underline-offset: 3px; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 44px; }
+  li a { display: flex; align-items: baseline; gap: 14px; padding: 15px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  b { font-weight: 650; }
+  span { color: var(--muted); font-size: 15.5px; }
+  .kind { margin-left: auto; font-size: 14px; }
+
+  @media (max-width: 760px) {
+    ul { grid-template-columns: minmax(0, 1fr); }
+    li a { flex-wrap: wrap; gap: 3px 12px; }
+    span:not(.kind) { order: 3; flex-basis: 100%; }
+  }
+</style>

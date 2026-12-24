@@ -1,0 +1,56 @@
+---
+// Home's middle is itself one `forever` block, holding what a bot's maker does: build it, watch it, leave it running.
+import DemoEditor from './DemoEditor.astro';
+import WatchIt from './WatchIt.astro';
+import PhoneApp from './PhoneApp.astro';
+import { PHONE_APP } from '../../lib/nav.mjs';
+---
+
+<div class="wrap" data-loop>
+  <div class="loop">
+    <p class="loop-head">forever</p>
+    <div class="stmt">
+      <div class="say">
+        <h2>Build it</h2>
+        <p>Every block is a line of Java. Edit either one, the other follows.</p>
+      </div>
+      <DemoEditor />
+    </div>
+    <div class="stmt pair">
+      <div class="say">
+        <h2>Watch it work</h2>
+        <p>Your bot looks at the screen, finds the button, and presses it. You see each step as it happens.</p>
+      </div>
+      <WatchIt />
+    </div>
+    <div class="stmt pair">
+      <div class="say">
+        <h2>Leave it running</h2>
+        <p>The phone app shows the game live. Pause it, change a setting, or take over with your finger.</p>
+        <p><a class="go" href={PHONE_APP}>Get the phone app</a></p>
+      </div>
+      <PhoneApp />
+    </div>
+    <div class="end"></div>
+  </div>
+</div>
+
+<style>
+  .loop { border-radius: 12px; overflow: hidden; background: var(--k1); padding-left: 22px; }
+  .loop-head { margin: 0; padding: 15px 20px 15px 4px; color: var(--k-fg); font-size: 19px; font-weight: 700; font-stretch: 108%; }
+  .end { height: 26px; }
+  .stmt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; padding: 34px; background: var(--soft);
+    border-bottom: 3px solid var(--k1); }
+  .stmt.pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 44px; }
+  .say { display: flex; flex-direction: column; gap: 10px; max-width: 36em; }
+  .say p { margin: 0; color: var(--muted); font-size: 19px; text-wrap: pretty; }
+  .go { color: var(--accent-text); font-size: 17px; font-weight: 600; text-underline-offset: 3px; }
+
+  @media (max-width: 900px) {
+    .stmt.pair { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  }
+  @media (max-width: 760px) {
+    .loop { margin: 0 -8px; padding-left: 12px; }
+    .stmt { padding: 22px 16px; }
+  }
+</style>

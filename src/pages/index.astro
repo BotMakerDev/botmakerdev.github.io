@@ -1,183 +1,42 @@
 ---
-// Home: the hero with the demo editor (src/demo/), how blocks and code relate, the way to Plugins and the
-// Gallery, and making a plugin. The demo's starting state is drawn here too, so the page reads without
-// JavaScript; src/demo/editor.mjs takes over from it.
+// Home: one bot from start to finish. What BotMaker is and the way to it, the `forever` block with its three steps
+// (components/home/), then a few bots and plugins to start from.
 import Site from '../layouts/Site.astro';
-import Figure from '../components/Figure.astro';
-import { BLOCKS, CLASS, PLUGINS } from '../demo/blocks.mjs';
-import { START, flat, toJava, tokens } from '../demo/program.mjs';
-import { GUIDES } from '../lib/nav.mjs';
+import Loop from '../components/home/Loop.astro';
+import FromCatalog from '../components/home/FromCatalog.astro';
+import { loadCatalog } from '../lib/catalog.mjs';
+import { DOWNLOAD, GUIDES } from '../lib/nav.mjs';
+import { pickForHome, toRows } from '../scripts/gallery.mjs';
 
-const lines = toJava(START).lines;
-const start = flat(START);
-const loop = start[0];
-const firstProgram = GUIDES.firstProgram;
-const pluginGuide = GUIDES.makePlugin;
+const pitch = 'BotMaker Studio turns your blocks into real Java, runs them in the game, and keeps you posted on your phone.';
+const catalog = await loadCatalog();
+// Every catalog plugin has a page (plugins/[owner]/[repo].astro).
+const rows = pickForHome(toRows(catalog, new Set(catalog.ok ? catalog.plugins.map((plugin) => plugin.repo) : [])));
 ---
 
-<Site description="BotMaker Studio is a Scratch-like Java IDE: snap blocks together and get real Java, with no ceiling when you outgrow the blocks.">
-  <section class="first">
+<Site description={pitch}>
+  <section class="hero">
     <div class="wrap">
-      <p class="eyebrow">A visual Java IDE</p>
-      <h1>Snap blocks together.<br /><em>Get real Java.</em></h1>
-      <p class="lede">
-        Like Scratch, for anyone — but every block is Java you own. When the blocks run out, you keep going in code.
-      </p>
+      <h1>Build a bot from blocks.<br />Let it play.</h1>
+      <p class="lede">{pitch}</p>
       <div class="ctas">
-        <a class="btn primary" href="/install/">Download Studio</a>
-        <a class="btn" href={firstProgram}>Your first program</a>
-        <span class="note">Linux · Windows · macOS · free for noncommercial use (PolyForm Noncommercial 1.0.0)</span>
+        <a class="btn primary" href={DOWNLOAD}>Download</a>
+        <a class="btn" href={GUIDES.firstProgram}>Make your first bot</a>
+        <span class="terms">Linux and Windows. Free for noncommercial use.</span>
       </div>
-
-      <figure class="demo" data-demo>
-        <div class="editor" data-editor>
-          <div class="bar">
-            <span class="file">{CLASS}.java · a demo, nothing runs for real</span>
-            <span class="controls" data-controls hidden>
-              {PLUGINS.filter((plugin) => plugin.id !== 'core').map((plugin) => (
-                <label class="toggle"><input type="checkbox" data-plugin={plugin.id} /> {plugin.name}</label>
-              ))}
-              <button type="button" class="run" data-run>▶ Run</button>
-            </span>
-          </div>
-          <div class="panes">
-            <div class="palette" data-palette>
-              <p class="grp">Studio</p>
-              {Object.values(BLOCKS).filter((block) => block.plugin === 'core').map((block) => (
-                <span class={`blk k-${block.category}`}>{block.label}</span>
-              ))}
-              <p class="hint">The demo needs JavaScript to add blocks and run.</p>
-            </div>
-            <ol class="stage" data-stage tabindex="-1" aria-label="Your program, as blocks">
-              <li>
-                <div class="line"><span class={`blk k-${BLOCKS[loop.block].category}`}>{BLOCKS[loop.block].label} <span class="chip">{loop.value}</span></span></div>
-                <ol>
-                  {start.slice(1).map((placed) => (
-                    <li><div class="line"><span class={`blk k-${BLOCKS[placed.block].category}`}>{BLOCKS[placed.block].label} <span class="chip">{placed.value}</span></span></div></li>
-                  ))}
-                </ol>
-              </li>
-            </ol>
-            <div class="java" data-java role="region" aria-label="Your program, as Java" tabindex="0">
-              {lines.map((line) => (
-                <div class="ln">{line ? tokens(line).map((part) => (part.kind ? <span class={part.kind}>{part.text}</span> : part.text)) : ' '}</div>
-              ))}
-            </div>
-            <div class="game" data-game hidden role="img"
-                 aria-label="A pretend game, with what the SDK draws over it while the program runs: the match boxes and where it clicked.">
-              <div class="scene" aria-hidden="true">
-                <div class="hud"><span data-screen>HOME</span><span>gold <span data-gold data-value="12450">12,450</span></span></div>
-                <div class="thing collect" data-picture="COLLECT"><span class="box"><span>COLLECT · 0.97</span></span></div>
-                <div class="thing battle" data-picture="BATTLE"><span class="box"><span>BATTLE · 0.93</span></span></div>
-                <span class="ripple" data-ripple></span>
-              </div>
-              <p class="note">The SDK's run overlay: what the program sees, drawn while it runs.</p>
-            </div>
-          </div>
-          <div class="console" data-console role="log" aria-label="Console">
-            <span class="o">The program prints Hello! three times.</span>
-          </div>
-        </div>
-        <figcaption class="caption">Fig. 1 — Tick a plugin: its blocks join the palette, its imports join the Java.</figcaption>
-      </figure>
     </div>
   </section>
-
-  <section>
-    <div class="wrap">
-      <p class="eyebrow">How it works</p>
-      <h2>Blocks are not a toy version of the code.<br />They are the code.</h2>
-      <div class="three">
-        <div>
-          <span class="num">01</span>
-          <h3>Snap</h3>
-          <p>Press + between two blocks and pick one. Studio writes plain Java as you go: no hidden format, no export step.</p>
-        </div>
-        <div>
-          <span class="num">02</span>
-          <h3>Open the code</h3>
-          <p>The file is plain Java: open it in any Java editor. Change a line there and Studio redraws the blocks.</p>
-        </div>
-        <div>
-          <span class="num">03</span>
-          <h3>No ceiling</h3>
-          <p>A normal Maven project: any Java library, any other IDE, history built in. Your program outlives the editor.</p>
-        </div>
-      </div>
-      <figure class="fig">
-        <video data-motion controls muted loop playsinline preload="none" width="1280" height="740"
-               poster="/video/blocks-demo-poster.webp"
-               aria-label="BotMaker Studio: a new blank bot gets a counting loop and a Print, two values change, and the run prints Hello, world! three times.">
-          <source src="/video/blocks-demo.webm" type="video/webm" />
-          <source src="/video/blocks-demo.mp4" type="video/mp4" />
-        </video>
-        <figcaption class="caption">Fig. 2 — Real Studio, 20 seconds: a new blank bot, a loop and a Print added, then ▶ Run.</figcaption>
-      </figure>
-      <Figure n={3} caption="Studio with a program open: the files, the blocks of main, and the console of its last run."
-              alt="BotMaker Studio: the project's files on the left, a counting loop holding a Print block in the middle, the run's output below."
-              src="/shots/program-light.webp" srcDark="/shots/program-dark.webp" />
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap teaser">
-      <a class="tcard" href="/plugins/">
-        <p class="eyebrow">Plugins</p>
-        <h2>Studio learns new fields.</h2>
-        <p>A plugin brings its blocks, its value editors and its windows. The SDK plugin, for one, turns Studio into a workshop for game bots.</p>
-        <span class="go">What plugins add →</span>
-      </a>
-      <a class="tcard" href="/gallery/">
-        <p class="eyebrow">Gallery</p>
-        <h2>Start from someone's program.</h2>
-        <p>Every published bot is a starting point that keeps getting its author's updates.</p>
-        <span class="go">Open the gallery →</span>
-      </a>
-    </div>
-  </section>
-
-  <section class="last">
-    <div class="wrap build">
-      <div>
-        <p class="eyebrow">Build your own</p>
-        <h2>Make a plugin. Publish anything.</h2>
-        <p class="lede">One command makes the project, one publishes it. A machine checks it, and it is listed in the catalog when the checks pass.</p>
-        <div class="ctas"><a class="btn" href={pluginGuide}>Plugin guide</a></div>
-      </div>
-      <pre class="term"><code><span class="p">$</span> botmaker plugin new weather
-<span class="p">$</span> cd weather
-<span class="p">$</span> mvn verify
-<span class="o"># the example's tests pass unedited</span>
-<span class="p">$</span> botmaker plugin publish
-<span class="o"># tag, release, open the catalog pull request</span></code></pre>
-    </div>
-  </section>
+  <Loop />
+  <FromCatalog rows={rows} />
 </Site>
 
-<script>
-  import { mount } from '../demo/editor.mjs';
+<style>
+  .hero { padding: 76px 0 56px; border-bottom: 0; }
+  h1 { font-size: clamp(36px, 6.1vw, 68px); }
+  .lede { max-width: 34em; text-wrap: pretty; }
+  .terms { color: var(--muted); font-size: 14.5px; }
 
-  const root = document.querySelector<HTMLElement>('[data-demo]');
-  if (root) mount(root);
-
-  // The video plays by itself while on screen, unless the reader asked for less motion: then its poster stays
-  // until they press play. Once the reader pauses it, it stays paused.
-  const video = document.querySelector<HTMLVideoElement>('video[data-motion]');
-  if (video && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let pausedByReader = false;
-    let pausingOffScreen = false;
-    video.addEventListener('pause', () => {
-      if (!pausingOffScreen) pausedByReader = true;
-      pausingOffScreen = false;
-    });
-    video.addEventListener('play', () => { pausedByReader = false; });
-    new IntersectionObserver(([seen]) => {
-      if (seen.isIntersecting) {
-        if (!pausedByReader) video.play().catch(() => {});
-      } else if (!video.paused) {
-        pausingOffScreen = true;
-        video.pause();
-      }
-    }, { threshold: 0.5 }).observe(video);
+  @media (max-width: 760px) {
+    .hero { padding: 44px 0 34px; }
   }
-</script>
+</style>

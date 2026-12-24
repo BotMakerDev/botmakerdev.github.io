@@ -131,6 +131,20 @@ export function filterRows(rows, { query = '', kind = 'all' } = {}) {
 }
 
 /**
+ * What Home offers to start from: up to two bots, then up to two plugins, the most downloaded first (the catalog's
+ * order between equals). Without a bot there is nothing to start from, so nothing at all.
+ *
+ * @param {Row[]} rows
+ * @returns {Row[]}
+ */
+export function pickForHome(rows) {
+  const two = (kind) => rows.filter((row) => row.kind === kind)
+    .sort((a, b) => (b.downloads ?? 0) - (a.downloads ?? 0)).slice(0, 2);
+  const bots = two('bot');
+  return bots.length ? [...bots, ...two('plugin')] : [];
+}
+
+/**
  * The rows after the browser's re-read: the live catalog's when it read, the built ones otherwise. A plugin keeps
  * the page link only when the build made that page, and a bot its file link only when the build looked up that
  * same release's `.bmk`. The browser cannot read github.com's release pages, so a newer release links its release

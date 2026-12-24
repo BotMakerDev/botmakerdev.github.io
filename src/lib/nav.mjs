@@ -2,9 +2,13 @@
 // site's header, the docs' header and the docs' phone menu cannot disagree, and a docs page that moves is
 // changed here once.
 
+export const DOWNLOAD = '/install/';
+export const PHONE_APP = `${DOWNLOAD}#android`;
+export const EXPLORE = '/gallery/';
+
 export const SECTIONS = [
-  { href: '/install/', label: 'Install' },
-  { href: '/gallery/', label: 'Gallery' },
+  { href: DOWNLOAD, label: 'Install' },
+  { href: EXPLORE, label: 'Gallery' },
   { href: '/plugins/', label: 'Plugins' },
   { href: '/docs/', label: 'Docs' },
 ];

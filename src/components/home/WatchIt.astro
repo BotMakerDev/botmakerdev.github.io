@@ -1,0 +1,41 @@
+---
+// A run as Studio shows it over the game: the match drawn on the screen, and the run's steps. The picture and the
+// steps are those of public/shots/run-overlay.webp. Dark in both looks, as the overlay is.
+const steps = [
+  { mark: '✓', text: 'Read Home', took: '0.4 s' },
+  { mark: '✓', text: 'Walked to Battle', took: '3.1 s' },
+  { mark: '●', text: 'Pressed START_BATTLE', took: '0.1 s', state: 'now' },
+  { mark: '○', text: 'Wait for the result', state: 'next' },
+];
+---
+
+<div class="watch">
+  <img class="screen" src="/shots/battle.webp" width="506" height="900" loading="lazy"
+       alt="A game's battle screen. BotMaker has drawn a green box on the Start Battle button it found, and a dot where it pressed." />
+  <ol>
+    {steps.map((step) => (
+      <li class={step.state} aria-current={step.state === 'now' ? 'step' : undefined}>
+        <i aria-hidden="true">{step.mark}</i>{step.text}{step.state === 'next' && <b class="vh">, not yet</b>}{step.took && <span>{step.took}</span>}
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .watch { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px;
+    border-radius: 9px; background: linear-gradient(120deg, #1f2f41, #2b4254); }
+  .screen { display: block; width: 100%; height: auto; border-radius: 8px; }
+  ol { list-style: none; margin: 0; padding: 6px 18px; border-radius: 9px; background: #15181d; color: #e8eaee;
+    font-size: 15px; }
+  li { display: flex; align-items: baseline; gap: 12px; padding: 10px 0; border-top: 1px solid #3a3f49; }
+  li:first-child { border-top: 0; }
+  li i { flex: none; width: 1em; font-style: normal; color: #3fcf74; }
+  li.now i { color: #ff8a45; }
+  li.next, li.next i { color: #9aa1ad; }
+  li span { margin-left: auto; color: #9aa1ad; font: 13px var(--font-mono); white-space: nowrap; }
+
+  @media (max-width: 560px) {
+    .watch { grid-template-columns: minmax(0, 1fr); }
+    .screen { aspect-ratio: 1; object-fit: cover; object-position: center 80%; }
+  }
+</style>
