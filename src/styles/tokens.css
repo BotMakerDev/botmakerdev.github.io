@@ -21,6 +21,9 @@
   --on-accent: #ffffff;
   /* The accent when it is text: on the page, on --soft (a link around inline code) and on Starlight's accent tint. */
   --accent-text: #b8480c;
+  /* A button that deletes. */
+  --danger-fill: #a12b16;
+  --on-danger: #ffffff;
 
   /* Blocks, the same in both looks: loops, output and variables near Studio's own colours, then the game. */
   --k1: #2ecc71;
@@ -71,6 +74,7 @@ code, kbd, pre, .mono, .java { font-variant-ligatures: none; }
     --accent-fill: #e2621b;
     --on-accent: #160a03;
     --accent-text: #ff9254;
+    --danger-fill: #c23a22;
 
     --code-bg: #1b1e24;
     --code-live: #37261e;
@@ -94,6 +98,7 @@ code, kbd, pre, .mono, .java { font-variant-ligatures: none; }
   --accent-fill: #e2621b;
   --on-accent: #160a03;
   --accent-text: #ff9254;
+  --danger-fill: #c23a22;
 
   --code-bg: #1b1e24;
   --code-live: #37261e;

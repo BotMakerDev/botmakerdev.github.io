@@ -1,4 +1,4 @@
-// Explore's Vue components in a test: compiled once per test file, drawn as the build draws them, then taken over in a
+// The site's Vue components in a test: compiled once per test file, drawn as the build draws them, then taken over in a
 // happy-dom window as the page's script does. Vue says on the console when what it finds is not what it would draw, so
 // a take-over that says anything there fails.
 import assert from 'node:assert/strict';
@@ -27,7 +27,8 @@ mkdirSync(cache, { recursive: true });
 const out = mkdtempSync(`${cache}components-`);
 process.on('exit', () => rmSync(out, { recursive: true, force: true }));
 
-const NAMES = ['EntryList', 'EntryRow', 'Explore'];
+/** Each compiled component, and its folder under src/components/. */
+const FOLDERS = { Account: 'account', EntryList: 'explore', EntryRow: 'explore', Explore: 'explore' };
 await build({
   configFile: false,
   root,
@@ -38,13 +39,18 @@ await build({
   build: {
     outDir: out,
     minify: false,
-    lib: { entry: Object.fromEntries(NAMES.map((n) => [n, `${root}src/components/explore/${n}.vue`])), formats: ['es'] },
-    rolldownOptions: { external: ['vue'] },
+    lib: {
+      entry: Object.fromEntries(Object.entries(FOLDERS)
+        .map(([name, folder]) => [name, `${root}src/components/${folder}/${name}.vue`])),
+      formats: ['es'],
+    },
+    // Firebase loads only at a sign-in, which no test makes.
+    rolldownOptions: { external: ['vue', /^firebase\//] },
   },
 });
 
 /** The compiled components, by name. */
-export const components = Object.fromEntries(await Promise.all(NAMES.map(async (name) =>
+export const components = Object.fromEntries(await Promise.all(Object.keys(FOLDERS).map(async (name) =>
   [name, (await import(pathToFileURL(`${out}/${name}.js`))).default])));
 
 /** A component as the build writes it. @returns {Promise<string>} */

@@ -24,6 +24,7 @@ export const PAIRS = [
   ['accent-text', 'soft', 4.5, 'a docs link around inline code'],
   ['accent-text', 'accent 10% bg', 4.5, 'Starlight\'s --sl-color-accent-low: a focused search result'],
   ['on-accent', 'accent-fill', 4.5, 'a primary button, Run, the skip link'],
+  ['on-danger', 'danger-fill', 4.5, 'Delete account'],
   ['k-fg', 'k1', 4.5, 'a block of the first kind'],
   ['k-fg', 'k2', 4.5, 'a block of the second kind'],
   ['k-fg', 'k3', 4.5, 'a block of the third kind'],

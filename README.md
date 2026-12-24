@@ -42,11 +42,12 @@ relay's origin list. Each page's CSP is a meta tag (`src/components/AccountHead.
 
 ## Vue, where a page does something
 
-Explore's list and a publisher's (`src/components/explore/`) are Vue components. The build draws them as plain HTML,
-so the page reads without JavaScript, and the page's own script takes them over with the same props
-(`src/scripts/take-over.mjs`). No `client:` directive: Astro's islands start from inline scripts, which these pages'
-CSP refuses. A component's first drawing must be the build's, so what only the browser knows (the address, the
-catalog as it is now) comes in after `onMounted`; `test/explore.test.mjs` fails when the two differ.
+Explore's list and a publisher's (`src/components/explore/`), and the account page (`src/components/account/`), are Vue
+components. The build draws them as plain HTML, so the page reads without JavaScript, and the page's own script takes
+them over with the same props (`src/scripts/take-over.mjs`). No `client:` directive: Astro's islands start from inline
+scripts, which these pages' CSP refuses. A component's first drawing must be the build's, so what only the browser
+knows (the address, the catalog as it is now, who is signed in) comes in after `onMounted`; `test/explore.test.mjs` and
+`test/account.test.mjs` fail when the two differ.
 
 `@astrojs/vue` stays at 7.1.2 while Astro is at 7.4: a newer one needs Astro 7.5.
 
