@@ -1,17 +1,17 @@
 ---
-// The header's contents, shared by the site's header and the docs' (which puts Starlight's search in the slot).
+// The header's contents, shared by the site's header and the docs' (which puts Starlight's search in the slot, and
+// has a phone menu of its own).
+import SiteLinks from './SiteLinks.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { GITHUB, SECTIONS, isCurrent } from '../lib/nav.mjs';
-
-const path = Astro.url.pathname;
 ---
 
-<a class="logo" href="/">Bot<i>Maker</i></a>
-<nav class="sections" aria-label="Site">
-  {SECTIONS.map((s) => (
-    <a href={s.href} aria-current={isCurrent(path, s.href) ? 'page' : undefined}>{s.label}</a>
-  ))}
-</nav>
-<slot name="search" />
-<a class="gh" href={GITHUB}>GitHub</a>
+<a class="logo" href="/">
+  <svg viewBox="0 0 32 32" aria-hidden="true">
+    <rect class="tile" x=".75" y=".75" width="30.5" height="30.5" rx="6" fill="#1d1b17"></rect>
+    <rect x="6" y="8" width="20" height="6" fill="#d4550f"></rect>
+    <rect x="10" y="18" width="16" height="6" fill="#f3eee4"></rect>
+  </svg>
+  BotMaker
+</a>
+<SiteLinks><slot name="search" /></SiteLinks>
 <ThemeToggle />

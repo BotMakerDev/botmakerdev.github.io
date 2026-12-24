@@ -19,16 +19,17 @@ export const PAIRS = [
   ['muted', 'bg', 4.5, 'ledes, notes, captions'],
   ['muted', 'panel', 4.5, 'a card\'s line, the gallery\'s description'],
   ['muted', 'soft', 4.5, 'the palette\'s group names and hint'],
-  ['accent-text', 'bg', 4.5, 'links, eyebrows'],
+  ['accent-text', 'bg', 4.5, 'links'],
   ['accent-text', 'panel', 4.5, 'links in a card'],
   ['accent-text', 'soft', 4.5, 'a docs link around inline code'],
-  ['accent-text', 'accent 16% bg', 4.5, 'Starlight\'s --sl-color-accent-low: a focused search result'],
+  ['accent-text', 'accent 10% bg', 4.5, 'Starlight\'s --sl-color-accent-low: a focused search result'],
   ['on-accent', 'accent-fill', 4.5, 'a primary button, Run, the skip link'],
   ['k-fg', 'k1', 4.5, 'a block of the first kind'],
   ['k-fg', 'k2', 4.5, 'a block of the second kind'],
   ['k-fg', 'k3', 4.5, 'a block of the third kind'],
   ['k-fg', 'k4', 4.5, 'a block of the fourth kind'],
   ['fg', 'code-bg', 4.5, 'Java'],
+  ['muted', 'code-bg', 4.5, 'a Java comment'],
   ['kw', 'code-bg', 4.5, 'a Java keyword'],
   ['fn', 'code-bg', 4.5, 'a Java call'],
   ['st', 'code-bg', 4.5, 'a Java string'],
@@ -82,11 +83,16 @@ export function ratio(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** Both looks' tokens: the dark one is the light one with the colours it changes over it, as the cascade does. */
+export function looks(css) {
+  const light = tokens(css, ':root');
+  return { light, dark: { ...light, ...tokens(css, ":root[data-theme='dark']") } };
+}
+
 /** Every pair of PAIRS under `minimum` in either look, as readable lines; empty when all pass. */
 export function failures(css) {
-  const looks = { light: tokens(css, ':root'), dark: tokens(css, ":root[data-theme='dark']") };
   const out = [];
-  for (const [look, t] of Object.entries(looks)) {
+  for (const [look, t] of Object.entries(looks(css))) {
     for (const [text, bg, minimum, where] of PAIRS) {
       const back = colour(t, bg);
       if (!t[text] || !back) throw new Error(`${look}: no --${t[text] ? bg : text} in tokens.css`);

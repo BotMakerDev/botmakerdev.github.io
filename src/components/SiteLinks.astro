@@ -1,0 +1,15 @@
+---
+// The menu's links: the sections, GitHub and Sign in. In the header's row on a wide screen, in its menu on a
+// phone, and at the bottom of the docs' phone menu.
+import { ACCOUNT, GITHUB, SECTIONS, isCurrent } from '../lib/nav.mjs';
+
+const path = Astro.url.pathname;
+const current = (href: string) => (isCurrent(path, href) ? 'page' : undefined);
+---
+
+<nav class="sections" aria-label="Site">
+  {SECTIONS.map((s) => <a href={s.href} aria-current={current(s.href)}>{s.label}</a>)}
+</nav>
+<slot />
+<a class="gh" href={GITHUB}>GitHub</a>
+<a class="to-account" href={ACCOUNT} aria-current={current(ACCOUNT)}>Sign in</a>

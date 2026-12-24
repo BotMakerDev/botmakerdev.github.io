@@ -1,12 +1,12 @@
 /* Starlight wearing the site's two looks. Every --sl-* colour is a token, or a mix of two, so the one rule below
  * follows tokens.css through both themes — Starlight's own light and dark values are in its cascade layers,
- * which unlayered rules like these always beat. What Starlight draws with a radius takes the look's (square in
- * Manual, 4 px in Dark editor), and headings take the look's headline face. */
+ * which unlayered rules like these always beat. What Starlight draws with a radius takes the site's, and headings
+ * are the site's: wide and heavy. */
 
 :root {
   --sl-font: var(--font-body);
   --sl-font-mono: var(--font-mono);
-  --sl-nav-height: 60px;
+  --sl-nav-height: 62px;
 
   /* Starlight's scale runs from "white" (the strongest text) to "black" (the page), whatever the theme. */
   --sl-color-white: var(--fg);
@@ -19,7 +19,7 @@
   --sl-color-gray-7: color-mix(in srgb, var(--soft) 50%, var(--bg));
   --sl-color-black: var(--bg);
 
-  --sl-color-accent-low: color-mix(in srgb, var(--accent) 16%, var(--bg));
+  --sl-color-accent-low: color-mix(in srgb, var(--accent) 10%, var(--bg));
   --sl-color-accent: var(--accent);
   --sl-color-accent-high: var(--accent-text);
 
@@ -42,12 +42,13 @@
 
 body { background: var(--bg); }
 
-/* Headlines in the look's face. */
+/* Headlines as the site's. */
 #_top,
 .sl-markdown-content :is(h1, h2, h3, h4, h5) {
   font-family: var(--font-head);
   font-weight: var(--head-weight);
-  letter-spacing: -0.01em;
+  font-stretch: var(--head-stretch);
+  letter-spacing: -0.015em;
   color: var(--fg);
 }
 
@@ -62,14 +63,12 @@ body { background: var(--bg); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* The sidebar: group names in the mono face, the current page as an accent bar rather than a filled pill. */
+/* The sidebar: group names in the text's weight, the current page as an accent bar rather than a filled pill. */
 .sidebar-content summary .group-label .large,
 .sidebar-content .large {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted);
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--fg);
 }
 .sidebar-content ul a[aria-current='page'],
 .sidebar-content ul a[aria-current='page']:hover,

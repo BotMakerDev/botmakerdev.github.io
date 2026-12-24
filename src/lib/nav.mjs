@@ -4,13 +4,15 @@
 
 export const SECTIONS = [
   { href: '/install/', label: 'Install' },
-  { href: '/docs/', label: 'Docs' },
-  { href: '/plugins/', label: 'Plugins' },
   { href: '/gallery/', label: 'Gallery' },
-  { href: '/account/', label: 'Account' },
+  { href: '/plugins/', label: 'Plugins' },
+  { href: '/docs/', label: 'Docs' },
 ];
 
-// The header's GitHub button: Studio's repository, the app the site is about (2026-10-24, the user's call).
+// Signing in is a visitor's own business, not a section of the site: a button beside GitHub's.
+export const ACCOUNT = '/account/';
+
+// The header's GitHub link: Studio's repository, the app the site is about (2026-10-24, the user's call).
 export const GITHUB = 'https://github.com/BotMakerDev/botmaker-studio';
 
 export const GUIDES = {

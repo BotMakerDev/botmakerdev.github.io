@@ -1,5 +1,5 @@
-/* The header, on the site's pages (header.top) and on the docs' (.docs-bar, inside Starlight's fixed bar), and
- * the docs menu's footer on a phone (.docs-more), which carries what the docs' header drops at that width. */
+/* The header, on the site's pages (header.top) and on the docs' (.docs-bar, inside Starlight's fixed bar), and the
+ * two phone menus holding what the bar drops: the site's (.menu-links) and the docs' (.docs-more). */
 
 header.top {
   border-bottom: 1px solid var(--line);
@@ -12,61 +12,95 @@ header.top .wrap,
 .docs-bar {
   display: flex;
   align-items: center;
-  gap: 8px 22px;
-  font-size: 14px;
+  gap: 8px 24px;
+  font-size: 16px;
 }
-header.top .wrap { min-height: 60px; flex-wrap: wrap; }
+header.top .wrap { min-height: 62px; }
 .docs-bar { height: 100%; }
 
 .logo {
-  font-family: var(--font-head);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 750;
+  font-stretch: 112%;
   font-size: 19px;
   text-decoration: none;
   color: var(--fg);
-  margin-right: auto;
 }
-.logo i { font-style: normal; color: var(--accent-text); }
+.logo:hover { color: var(--fg); }
+.logo svg { width: 26px; height: 26px; }
+/* The tile is as dark as the dark page: a line around it keeps its shape. */
+.logo .tile { stroke: var(--line); stroke-width: 1.5; }
 
-.sections { display: flex; gap: 22px; }
-.sections a { text-decoration: none; color: var(--muted); padding: 4px 0; }
-.sections a:hover, .sections a[aria-current='page'] { color: var(--fg); }
+.sections { display: flex; gap: 24px; margin-right: auto; }
+.sections a, .gh { text-decoration: none; color: var(--muted); font-weight: 550; padding: 4px 0; }
+.sections a { color: var(--fg); }
+.sections a:hover, .gh:hover { color: var(--accent-text); }
 .sections a[aria-current='page'] { box-shadow: 0 2px 0 var(--accent); }
 
-.gh {
-  border: 1px solid var(--line);
-  padding: 5px 12px;
-  border-radius: var(--radius);
-  text-decoration: none;
-  color: var(--fg);
-}
-
-.theme-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.to-account, .menu summary, .theme-toggle {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: transparent;
   color: var(--fg);
-  padding: 5px 10px;
-  font: 12px var(--font-mono);
+}
+.to-account { padding: 6px 14px; font-weight: 550; text-decoration: none; white-space: nowrap; }
+.to-account:hover, .menu summary:hover, .theme-toggle:hover { border-color: var(--accent); color: var(--fg); }
+.to-account[aria-current='page'] { border-color: var(--accent); }
+
+.theme-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
   cursor: pointer;
 }
 /* Without JavaScript the button could do nothing, so it starts hidden and its script shows it. */
 .theme-toggle[hidden] { display: none; }
-.theme-toggle svg { width: 14px; height: 14px; }
-.theme-toggle:hover { border-color: var(--accent); }
+.theme-toggle svg { width: 16px; height: 16px; }
 
-@media (max-width: 560px) {
-  /* Row one: logo, GitHub, toggle. Row two: the four sections. */
-  header.top .sections { order: 3; width: 100%; gap: 18px; padding-bottom: 8px; }
+/* The site's phone menu: a <details>, so it opens without JavaScript. */
+.menu { display: none; }
+.menu summary { padding: 6px 14px; font-weight: 550; cursor: pointer; list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu-links {
+  position: absolute;
+  inset: 100% 0 auto;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 12px 16px 20px;
+  /* A phone on its side is shorter than the menu: it scrolls under the bar. */
+  max-height: calc(100dvh - 62px);
+  overflow-y: auto;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.menu-links .sections { flex-direction: column; gap: 4px; }
+.menu-links .sections a, .menu-links .gh { padding: 8px 0; font-size: 18px; }
+.menu-links .to-account { margin-top: 8px; padding: 10px 18px; }
+
+@media (max-width: 760px) {
+  header.top .wrap > :is(.sections, .gh, .to-account) { display: none; }
+  header.top .logo { margin-right: auto; }
+  header.top .wrap { gap: 10px; }
+  .menu { display: block; }
+}
+
+/* The docs' bar also holds the search: closer together, and without GitHub, while the row is short of room. */
+@media (max-width: 64rem) {
+  .docs-bar, .docs-bar .sections { gap: 14px; }
+  .docs-bar > .gh { display: none; }
 }
 
 /* Starlight's bar is one fixed row: under its 50rem breakpoint the docs menu takes the rest. The exact negation of
  * Starlight's own (min-width: 50rem), so at 50rem itself one of the two shows. */
 @media not all and (min-width: 50rem) {
-  .docs-bar .sections, .docs-bar .gh, .docs-bar .theme-toggle { display: none; }
+  .docs-bar > :is(.sections, .gh, .to-account, .theme-toggle) { display: none; }
+  .docs-bar .logo { margin-right: auto; }
 }
 .docs-more {
   display: flex;
@@ -74,7 +108,7 @@ header.top .wrap { min-height: 60px; flex-wrap: wrap; }
   align-items: center;
   gap: 12px 18px;
   padding: 12px 0;
-  border-top: 1px solid var(--line-soft);
-  font-size: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
 }
 .docs-more .sections { width: 100%; gap: 18px; }

@@ -1,9 +1,16 @@
 ---
 import SiteBar from './SiteBar.astro';
+import SiteLinks from './SiteLinks.astro';
 ---
 
 <header class="top">
   <div class="wrap">
     <SiteBar />
+    <details class="menu">
+      <summary>Menu</summary>
+      <div class="menu-links">
+        <SiteLinks />
+      </div>
+    </details>
   </div>
 </header>

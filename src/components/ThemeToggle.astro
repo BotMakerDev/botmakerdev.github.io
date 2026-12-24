@@ -1,21 +1,20 @@
 ---
-// Cycles the system setting → light → dark. The label says what is in effect; the <head> script has
+// Cycles the system setting → light → dark. Its name and its tooltip say what is in effect; the <head> script has
 // already applied it before this renders, so the button only has to catch up.
 ---
 
-<button class="theme-toggle" type="button" data-theme-toggle aria-label="Colour theme: system" hidden>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Colour theme: system" title="Colour theme: system" hidden>
   <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
     <circle cx="8" cy="8" r="6"></circle>
     <path d="M8 2a6 6 0 0 1 0 12z" fill="currentColor"></path>
   </svg>
-  <span data-theme-label>System</span>
 </button>
 
 <script>
   import { readChoice, writeChoice, applyChoice } from '../lib/theme.mjs';
 
   const ORDER = ['', 'light', 'dark'];
-  const LABEL = { '': 'System', light: 'Light', dark: 'Dark' };
+  const LABEL = { '': 'system', light: 'light', dark: 'dark' };
 
   function storage() {
     try {
@@ -31,9 +30,9 @@
 
   function show() {
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-      button.setAttribute('aria-label', `Colour theme: ${LABEL[choice].toLowerCase()}`);
-      const label = button.querySelector('[data-theme-label]');
-      if (label) label.textContent = LABEL[choice];
+      const name = `Colour theme: ${LABEL[choice]}`;
+      button.setAttribute('aria-label', name);
+      button.title = name;
     });
   }
 

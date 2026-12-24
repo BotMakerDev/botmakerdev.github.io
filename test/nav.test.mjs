@@ -1,0 +1,39 @@
+// The menus name pages that exist. Checked on the built site: run after `npm run build`, skipped without dist/.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { ACCOUNT, GUIDES, SECTIONS, isCurrent } from '../src/lib/nav.mjs';
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const built = existsSync(dist);
+const page = (href) => `${dist}${href.slice(1)}index.html`;
+
+test('every address of the menus is a page of the site, not a redirect', { skip: !built && 'dist/ not built' }, () => {
+  for (const href of [...SECTIONS.map((s) => s.href), ACCOUNT, ...Object.values(GUIDES)]) {
+    assert.ok(existsSync(page(href)), `${href} is not built`);
+    assert.doesNotMatch(readFileSync(page(href), 'utf8'), /http-equiv="refresh"/, `${href} is a redirect`);
+  }
+});
+
+test('without JavaScript every section is still in the page\'s header', { skip: !built && 'dist/ not built' }, () => {
+  const html = readFileSync(`${dist}index.html`, 'utf8');
+  const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
+  const menu = header.slice(header.indexOf('<details'), header.indexOf('</details>'));
+  for (const { href } of [...SECTIONS, { href: ACCOUNT }]) {
+    assert.ok(menu.includes(`href="${href}"`), `the phone's menu has no ${href}`);
+  }
+});
+
+test('the docs hold every section too, in the bar and in the phone\'s menu', { skip: !built && 'dist/ not built' }, () => {
+  const html = readFileSync(page('/docs/'), 'utf8');
+  for (const { href } of [...SECTIONS, { href: ACCOUNT }]) {
+    const links = html.split(`href="${href}"`).length - 1;
+    assert.ok(links >= 2, `${href} is ${links} times in the docs' page: the bar and the phone's menu need one each`);
+  }
+});
+
+test('a page is in its section, whatever its depth', () => {
+  assert.ok(isCurrent('/docs/how-to/run-a-bot/', '/docs/'));
+  assert.ok(!isCurrent('/', '/docs/'));
+});

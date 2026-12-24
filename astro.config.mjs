@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import { DARK_EDITOR, MANUAL } from './src/lib/code-themes.mjs';
+import { DARK, LIGHT } from './src/lib/code-themes.mjs';
 
 // The site lives at the organization's Pages root. The four project sites (/botmaker-studio/,
 // /botmaker-cli/, /botmaker-dashboard/, /botmaker-remote-server/) are served from the same origin by
@@ -23,15 +23,8 @@ export default defineConfig({
       title: 'BotMaker docs',
       description: 'Tutorials, how-to guides, reference and explanation for BotMaker.',
       customCss: [
-        '@fontsource/fraunces/500.css',
-        '@fontsource/fraunces/700.css',
-        '@fontsource/ibm-plex-sans/400.css',
-        '@fontsource/ibm-plex-sans/500.css',
-        '@fontsource/ibm-plex-sans/600.css',
-        '@fontsource/ibm-plex-mono/400.css',
-        '@fontsource/ibm-plex-mono/600.css',
-        '@fontsource/space-grotesk/500.css',
-        '@fontsource/space-grotesk/700.css',
+        '@fontsource-variable/archivo/wdth.css',
+        '@fontsource-variable/jetbrains-mono/wght.css',
         './src/styles/tokens.css',
         './src/styles/header.css',
         './src/styles/starlight.css',
@@ -52,12 +45,19 @@ export default defineConfig({
       expressiveCode: {
         // Light first, the dark one also by the system setting: without JavaScript no data-theme is set, and the
         // code blocks follow the system setting like the tokens do.
-        themes: [MANUAL, DARK_EDITOR],
+        themes: [LIGHT, DARK],
         useDarkModeMediaQuery: true,
         styleOverrides: {
           borderRadius: 'var(--radius)',
           codeFontFamily: 'var(--font-mono)',
           uiFontFamily: 'var(--font-body)',
+          borderColor: 'var(--line)',
+          // Flat, and no title bar of a grey the tokens do not have.
+          frames: {
+            frameBoxShadowCssValue: 'none',
+            terminalTitlebarBackground: 'var(--soft)',
+            terminalTitlebarBorderBottomColor: 'var(--line)',
+          },
         },
       },
     }),

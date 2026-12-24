@@ -2,7 +2,8 @@
 
 The BotMaker website: <https://botmakerdev.github.io/>. Home (with a demo editor), Install, Plugins,
 Gallery and the docs, in one Astro site. Design: the umbrella's
-`docs/superpowers/specs/2026-10-24-website-design.md`; plan: `docs/superpowers/plans/2026-10-24-website.md`.
+`docs/superpowers/specs/2026-12-24-website-redesign-design.md`; plan:
+`docs/superpowers/plans/2026-12-24-website-redesign.md`.
 
 ## Building it
 
@@ -21,8 +22,8 @@ botmaker-catalog's `main`, for a preview while the live one is not schema 5 yet.
 blocks render (Expressive Code), build clean: `rm -rf dist .astro node_modules/.astro` first, or a stale content
 cache keeps the old renders and their stylesheet 404s.
 
-CI (`.github/workflows/pages.yml`) runs, in order: the tests, the contrast check, the build, the check that
-nothing is emitted under a project site's path (`test/reserved-paths.test.mjs`) and the link check, which
+CI (`.github/workflows/pages.yml`) runs, in order: the tests, the contrast check, the build, the tests again (those
+that read `dist/`: nothing emitted under a project site's path, menus naming real pages) and the link check, which
 fetches every address the pages name, the install snippets' and the Download buttons' included. It runs on
 every push, daily at 06:17 UTC, and on demand (*Actions ▸ pages ▸ Run workflow*), then deploys `dist/`. The daily run is what keeps versions current
 when a release lands in a different repository. A failed fetch fails the job and deploys nothing, so the
@@ -49,13 +50,12 @@ relay's origin list. Each page's CSP is a meta tag (`src/components/AccountHead.
 - `src/lib/catalog.mjs`: botmaker-catalog's `catalog.json`, schema 4 only. Another schema shows as "the
   catalog could not be read"; a catalog that does not answer fails the build.
 
-## Two looks
+## One design, light and dark
 
-`src/styles/tokens.css` holds both: "Manual" in light (warm paper, ink, Fraunces, one orange, square
-corners) and "Dark editor" in dark (charcoal, Space Grotesk, syntax colours, yellow accent). The system
+`src/styles/tokens.css` holds it; dark changes colours and nothing else (`test/tokens.test.mjs`). The system
 setting picks one; the header toggle overrides it and is remembered under the same `localStorage` key
 Starlight uses (`src/lib/theme.mjs`), so the docs follow the same choice. Fonts are self-hosted
-(`@fontsource`): the site makes no third-party request.
+(`@fontsource-variable`, Archivo and JetBrains Mono): the site makes no third-party request.
 
 ## It is also the stylesheet for the project pages
 

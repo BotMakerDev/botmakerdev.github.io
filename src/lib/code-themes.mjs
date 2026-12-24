@@ -12,15 +12,15 @@ const theme = (name, type, c) => ({
     { scope: ['entity.name.function', 'support.function', 'entity.name.type', 'support.class', 'entity.name.class'],
       settings: { foreground: c.fn } },
     { scope: ['string', 'string.quoted'], settings: { foreground: c.st } },
-    { scope: ['constant.numeric'], settings: { foreground: c.num } },
+    { scope: ['constant.numeric'], settings: { foreground: c.fn } },
     { scope: ['variable.parameter', 'variable.other.option'], settings: { foreground: c.fg } },
   ],
 });
 
-export const MANUAL = theme('botmaker-manual', 'light', {
-  bg: '#ffffff', fg: '#1d1b17', muted: '#645e54', kw: '#9c3d09', fn: '#1d1b17', st: '#4f6b22', num: '#9c3d09',
+export const LIGHT = theme('botmaker-light', 'light', {
+  bg: '#f1f3f6', fg: '#15171c', muted: '#59606c', kw: '#8b3a8f', fn: '#1c63a8', st: '#1a6b3c',
 });
 
-export const DARK_EDITOR = theme('botmaker-dark-editor', 'dark', {
-  bg: '#1b1c21', fg: '#ebe9e3', muted: '#a3a197', kw: '#ffd23f', fn: '#5cc8ff', st: '#ff7a59', num: '#9be37a',
+export const DARK = theme('botmaker-dark', 'dark', {
+  bg: '#1b1e24', fg: '#eceef1', muted: '#a0a7b3', kw: '#d9a4ea', fn: '#86c5f5', st: '#7ddc9f',
 });

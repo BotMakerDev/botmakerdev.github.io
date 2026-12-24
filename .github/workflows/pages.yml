@@ -51,8 +51,9 @@ jobs:
           PUBLIC_FIREBASE_API_KEY: ${{ vars.PUBLIC_FIREBASE_API_KEY }}
           PUBLIC_FIREBASE_APP_ID: ${{ vars.PUBLIC_FIREBASE_APP_ID }}
 
-      - name: Check the build leaves the project sites' paths alone
-        run: node --test test/reserved-paths.test.mjs
+      # The tests that read the built site skip themselves above: the project sites' paths left alone, the menus.
+      - name: Test the built site
+        run: npm test
 
       - name: Check every address on it
         run: tools/check-links.sh dist
