@@ -57,7 +57,7 @@
 }
 
 /* Code shows the characters to type: no two joined into one, as JetBrains Mono does with "</" and "--". */
-code, kbd, pre, .mono, .java { font-variant-ligatures: none; }
+code, kbd, pre, .java { font-variant-ligatures: none; }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {

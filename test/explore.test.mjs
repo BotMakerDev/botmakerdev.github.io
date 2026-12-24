@@ -139,7 +139,7 @@ test('without JavaScript: every row, and no control that would do nothing', asyn
   assert.deepEqual(shown(el, 'input, .pill'), []);
   // The one button left is each row's Send, which the stylesheet hides: the build cannot know who has JavaScript.
   assert.ok(shown(el, 'button').every((button) => button.classList.contains('send')));
-  const css = readFileSync(new URL('../src/styles/site.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/styles/explore.css', import.meta.url), 'utf8');
   assert.match(css, /@media \(scripting: none\) \{ \.gget \.send \{ display: none; \} \}/);
 });
 

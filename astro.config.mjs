@@ -31,6 +31,7 @@ export default defineConfig({
     vue(),
     starlight({
       title: 'BotMaker docs',
+      disable404Route: true, // src/pages/404.astro is the site's
       description: 'BotMaker\'s docs, for running a bot, making a bot and making a plugin.',
       customCss: [
         '@fontsource-variable/archivo/wdth.css',
@@ -53,6 +54,8 @@ export default defineConfig({
         // code blocks follow the system setting like the tokens do.
         themes: [LIGHT, DARK],
         useDarkModeMediaQuery: true,
+        // A command shows whole, on two lines if need be; code keeps its lines and scrolls.
+        defaultProps: { wrap: true, overridesByLang: { 'java,xml': { wrap: false } } },
         styleOverrides: {
           borderRadius: 'var(--radius)',
           codeFontFamily: 'var(--font-mono)',

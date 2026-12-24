@@ -4,6 +4,8 @@
 // written page is its file; any other is generated from its catalog row. The releases and the icon come from the
 // catalog, so they show only when it reads.
 import Site from '../../../layouts/Site.astro';
+import '../../../styles/explore.css';
+import '../../../styles/plugin.css';
 import Figure from '../../../components/Figure.astro';
 import { RANK_LABEL, loadCatalog, withFiles } from '../../../lib/catalog.mjs';
 import { EXPLORE_PLUGINS } from '../../../lib/nav.mjs';
@@ -51,9 +53,9 @@ const features = front?.features ?? [];
       {Content && <div class="prose"><Content /></div>}
       {features.length > 0 && (
         <div class="feat">
-          {features.map((feature, i) => (
+          {features.map((feature) => (
             <div>
-              <Figure n={i + 1} caption={feature.title} alt={feature.alt} src={feature.src} srcDark={feature.srcDark} />
+              <Figure alt={feature.alt} src={feature.src} srcDark={feature.srcDark} />
               <h3>{feature.title}</h3>
               <p>{feature.text}</p>
             </div>

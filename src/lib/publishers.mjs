@@ -35,10 +35,11 @@ export function publishersOf(catalog) {
   return publishers;
 }
 
-/** The header's line: its rank, then how many of each. */
+/** The header's line: its rank, then how many of each there is. */
 export function countsLine(publisher) {
-  const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
+  const many = (n, one) => n > 0 && `${n} ${one}${n === 1 ? '' : 's'}`;
   return [RANK_LABEL[publisher.rank], many(publisher.bots.length, 'bot'), many(publisher.plugins.length, 'plugin')]
+    .filter(Boolean)
     .join(' · ');
 }
 

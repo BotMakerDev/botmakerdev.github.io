@@ -18,7 +18,7 @@ tools/check-links.sh dist
 ```
 
 `CATALOG_FILE=test/fixtures/catalog-v5.json npm run build` reads a local catalog instead of
-botmaker-catalog's `main`, for a preview while the live one is not schema 5 yet. After a change to how code
+botmaker-catalog's `main`, to preview entries the live one does not have. After a change to how code
 blocks render (Expressive Code), build clean: `rm -rf dist .astro node_modules/.astro` first, or a stale content
 cache keeps the old renders and their stylesheet 404s.
 
@@ -36,8 +36,8 @@ site already published — correct as of its own run — stays up.
 (spec: the umbrella's `docs/superpowers/specs/2026-12-21-website-account-design.md`). The Firebase web config is
 public by design: the build reads `PUBLIC_FIREBASE_API_KEY` and `PUBLIC_FIREBASE_APP_ID`, which CI takes from the
 repository's Actions **variables** (not secrets). Without them the site builds with every account feature turned
-off. What protects the key is Firebase's *Authorized domains* (`botmakerdev.github.io`, `localhost`) and the
-relay's origin list. Each page's CSP is a meta tag (`src/components/AccountHead.astro`). Every check is local:
+off. What protects the key is Firebase's *Authorized domains*, which must name the address the site is opened at
+(`botmakerhub.com`, and `localhost` to try it here), and the relay's origin list. Each page's CSP is a meta tag (`src/components/AccountHead.astro`). Every check is local:
 `PUBLIC_FIREBASE_API_KEY=build-check npm run build` builds the account code without signing anyone in.
 
 ## Vue, where a page does something
@@ -61,8 +61,10 @@ knows (the address, the catalog as it is now, who is signed in) comes in after `
 - `src/lib/tools.mjs`: the dnf, apt and download snippets, derived from the addresses every project page
   publishes, the Download buttons' release files (`downloads` in `tools.json`), and the check that one key
   signs every packaged repository.
-- `src/lib/catalog.mjs`: botmaker-catalog's `catalog.json`, schema 4 only. Another schema shows as "the
-  catalog could not be read"; a catalog that does not answer fails the build.
+- `src/lib/catalog.mjs`: botmaker-catalog's `catalog.json`, in the schemas `src/lib/catalog-read.mjs` names. Another
+  schema shows as "the catalog could not be read"; a catalog that does not answer fails the build.
+- `src/content/plugins/<owner>__<repo>.md`: a plugin's page written by hand. Any other plugin's is made from its
+  catalog entry.
 
 ## The docs, by reader
 
@@ -76,7 +78,18 @@ folders under `src/content/docs/docs/` are addresses only: a page keeps its own 
 `src/styles/tokens.css` holds it; dark changes colours and nothing else (`test/tokens.test.mjs`). The system
 setting picks one; the header toggle overrides it and is remembered under the same `localStorage` key
 Starlight uses (`src/lib/theme.mjs`), so the docs follow the same choice. Fonts are self-hosted
-(`@fontsource-variable`, Archivo and JetBrains Mono): the site makes no third-party request.
+(`@fontsource-variable`, Archivo and JetBrains Mono), so no page asks another site for a font.
+
+| Stylesheet in `src/styles/` | What wears it |
+|---|---|
+| `tokens.css`, `header.css` | every page, the docs included |
+| `site.css` | the base of every page but the docs |
+| `starlight.css` | the docs |
+| `demo.css`, `explore.css`, `plugin.css`, `account.css` | the pages that import them |
+
+What one component alone wears is in that component. `site.css` is one layer, so a page's own rule wins over it.
+`test/styles.test.mjs` fails on a class no source names, and on a page that does not link the stylesheet of a class it
+wears.
 
 ## It is also the stylesheet for the project pages
 
@@ -90,8 +103,8 @@ plain column. Do not remove a rule because this site does not use it.
 **It does not replace a project's own page.** `botmaker-cli`, `botmaker-studio`, `botmaker-dashboard`
 and `pocketclaude` each publish their own site at `/<repo>/` on this origin, carrying the dnf
 and apt repositories, the signing key and the checksums. Those addresses are installed on people's
-machines, so this site emits nothing under them (`test/reserved-paths.test.mjs`, run in CI after the
-build).
+machines, so this site emits nothing under them, nor under `/fdroid/`, the app's F-Droid repository
+(`test/reserved-paths.test.mjs`, run in CI after the build).
 
 So this repository repeats **no snippet it cannot regenerate**, and **types no version**: versions are
 fetched from each repository's latest GitHub release at build time.

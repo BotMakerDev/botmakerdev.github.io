@@ -1,0 +1,19 @@
+---
+// What an address with no page answers: 404.html, which GitHub Pages serves for every miss. In place of Starlight's own,
+// whose header is the docs' and has no menu on a phone.
+import Site from '../layouts/Site.astro';
+import { SECTIONS } from '../lib/nav.mjs';
+---
+
+<Site title="Page not found" description="There is no page at this address.">
+  <section class="first last">
+    <div class="wrap">
+      <h1>Page not found</h1>
+      <p class="lede">There is no page at this address. It may have moved.</p>
+      <div class="ctas">
+        <a class="btn primary" href="/">Home</a>
+        {SECTIONS.map((section) => <a class="btn" href={section.href}>{section.label}</a>)}
+      </div>
+    </div>
+  </section>
+</Site>

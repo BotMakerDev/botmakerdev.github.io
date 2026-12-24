@@ -53,6 +53,7 @@ test('rankFromTheCatalog', () => {
   const publishers = publishersOf(readCatalog(withEntries()));
   assert.equal(publishers.get('botmakerdev').rank, 'admin');
   assert.equal(countsLine(publishers.get('botmakerdev')), 'Official · 1 bot · 2 plugins');
+  assert.equal(countsLine({ rank: 'community', bots: [{}, {}], plugins: [] }), 'Community · 2 bots');
 });
 
 test('unknownOwnerIsCommunity', () => {

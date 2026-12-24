@@ -90,11 +90,8 @@ failed="$(grep -c '^FAIL' <<<"${fetched}" || true)"
 
 for path in "${locals[@]}"; do
   file="${DIST}${path}"
-  # A page is its folder's index.html; the one exception is Starlight's 404, which names itself /404/ and is
-  # 404.html, the file Pages serves for a miss.
-  if [ "${path}" = '/404/' ]; then
-    file="${DIST}/404.html"
-  elif [[ "${path}" == */ ]]; then
+  # A page is its folder's index.html.
+  if [[ "${path}" == */ ]]; then
     file="${file}index.html"
   fi
   if [ -f "${file}" ]; then

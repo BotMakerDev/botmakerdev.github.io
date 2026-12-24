@@ -41,6 +41,13 @@ test('the docs hold every section too, in the bar and in the phone\'s menu', { s
   }
 });
 
+test('an address with no page still leads somewhere: the menu, and a button to each section', { skip: !built && 'dist/ not built' }, () => {
+  const html = readFileSync(`${dist}404.html`, 'utf8');
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  assert.match(html, /<details/, 'the phone\'s menu');
+  for (const href of ['/', ...SECTIONS.map((s) => s.href)]) assert.ok(main.includes(`href="${href}"`), href);
+});
+
 test('a page is in its section, whatever its depth', () => {
   const sectionOf = (path) => SECTIONS.filter((section) => isCurrent(path, section)).map((section) => section.label);
   assert.deepEqual(sectionOf('/docs/how-to/run-a-bot/'), ['Docs']);

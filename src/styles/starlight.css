@@ -59,9 +59,8 @@ body { background: var(--bg); }
   color: var(--fg);
 }
 
-/* Plain links only: Starlight's link buttons and cards colour their own. */
-.sl-markdown-content a:not(.sl-link-button, .sl-link-card a) { color: var(--accent-text); }
-.sl-markdown-content a:not(.sl-link-button, .sl-link-card a):hover { color: var(--fg); }
+.sl-markdown-content a { color: var(--accent-text); }
+.sl-markdown-content a:hover { color: var(--fg); }
 .sl-markdown-content :not(pre) > code {
   border-radius: var(--radius);
   border: 1px solid var(--line-soft);
@@ -91,11 +90,12 @@ body { background: var(--bg); }
   border-radius: 0;
 }
 
+/* Room for an option such as --package on one line; a longer name still wraps. */
+.sl-markdown-content td:first-child { min-width: 7.5rem; }
+
 site-search > button,
-.sl-markdown-content .starlight-aside,
 .sl-markdown-content table,
-.pagination-links a,
-.sl-link-card {
+.pagination-links a {
   border-radius: var(--radius);
 }
 site-search > button { border-color: var(--line); background: transparent; color: var(--muted); }
