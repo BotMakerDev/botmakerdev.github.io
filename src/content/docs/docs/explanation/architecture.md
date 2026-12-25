@@ -55,8 +55,9 @@ A plugin is one jar, named by its Maven coordinate. It never rewrites your code 
 the SDK's pictures and screens, are Java constants in classes of their own, marked with the plugin's annotation, and
 it changes only the expression of such a value. See [Values are Java](/docs/explanation/values-are-java/).
 
-A bot's **parameters**, the values whoever runs it sets, are Java too, in a `params` package that stays on that
-computer and is never published. The bot ships its starting values beside it.
+A bot's **parameters**, the values whoever runs it sets, are Java too, in a `params` package. Each is a
+method whose body is the author's default, published with the bot. A value someone changes stays on their computer,
+outside the bot, and is never published.
 
 <figure class="shot">
   <img class="only-light" src="/shots/params-light.webp" alt="The Parameters window: filters by when a value can change and where it comes from, then cards of parameters grouped by their class, each with its type and value." loading="lazy" />

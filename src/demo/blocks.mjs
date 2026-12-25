@@ -7,13 +7,12 @@
 //   basics — botmaker-plugin-basics/.../values/BasicsTypes.java: Basics brings no blocks of its own, only value
 //     types and their editors. DURATION is written Duration.ofMillis(n) and TIME LocalTime.of(h, m, s); with it
 //     on, the variable blocks (BlockCatalog.declareBlock, labelled by the type) offer those types.
-//   sdk — botmaker-sdk/src/main/java/com/botmaker/sdk/api: @Palette classes screens/Navigate (to(Screen)),
-//     vision/ImageClicker (click(ImageTemplate)) and time/Wait (seconds(double), its @PaletteDefault); not
-//     console/Debug, which has not been offered since 2026-09-30, so the sample loop prints with Studio's own
+//   sdk — botmaker-sdk/sdk/src/main/java/com/botmaker/sdk/api, offered by sdk-plugin's SdkPalette:
+//     screens/Navigate (to(Screen)), vision/ImageClicker (click(ImageTemplate)) and time/Wait (seconds(double),
+//     its byDefault form); not console/Debug, which has not been offered since 2026-09-30, so the sample loop prints with Studio's own
 //     Print. Studio's menu labels them Class.method (StatementMenu.facadeCall). A bot's
 //     pictures and screens are constants of its own Pictures and Screens classes in
-//     <package>.plugins.com_github_botmakerdev.botmaker_sdk (a package per plugin coordinate), as
-//     the SDK's sample bot has them (src/test/resources/samplebot).
+//     <package>.plugins.com_github_botmakerdev_botmaker_sdk.sdk_plugin (a package per plugin coordinate).
 //
 // Nothing here is invented: a block Studio does not have, or a call the SDK's api does not compile, is a bug.
 
@@ -22,7 +21,7 @@ export const PACKAGE = 'com.myprogram';
 export const CLASS = 'MyProgram';
 
 const SDK = 'com.botmaker.sdk.api';
-const OWN = `${PACKAGE}.plugins.com_github_botmakerdev.botmaker_sdk`;
+const OWN = `${PACKAGE}.plugins.com_github_botmakerdev_botmaker_sdk.sdk_plugin`;
 
 /** A loop forever is three turns in the demo; nothing here runs for real. */
 export const FOREVER_TURNS = 3;

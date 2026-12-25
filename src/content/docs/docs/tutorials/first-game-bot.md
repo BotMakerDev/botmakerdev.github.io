@@ -14,10 +14,9 @@ Studio, do [Your first program](/docs/tutorials/first-program/) first: this one 
    it.
 4. Press **Create**.
 
-The toolbar's second row now has a **BotMaker SDK** tab with the SDK's buttons: 🎮 for the game, 📋 **Project Setup**, 🎯 **Capture Source**, ⚙ **Bot Settings**,
-🗺 **Screens** and 🎮 **Pilot**. 🗺 Screens' left rail also holds 🎯 **Goals**, 🔭 **Explore** and 🖼 **Pictures**.
-Project Setup lists what
-the bot still needs before it can run; it is a good place to come back to. To find any button by name, press
+The toolbar's second row now has a **BotMaker SDK** tab with the SDK's buttons: 🎮 for the game, 📱 **Emulators**,
+👤 **Accounts**, 🗺 **Screens**, ⌖ **Point bot at…** and ✂ **Cut picture**. 🗺 Screens' left rail also holds
+🎯 **Goals**, 🔭 **Explore** and 🧩 **Elements**, which lists the bot's pictures. To find any button by name, press
 **Ctrl+Shift+A** (**Navigate ▸ Find Action**).
 
 ## 2. Pick the game
@@ -28,14 +27,14 @@ How the game is started, and where it runs, is covered in [Launch a game for a b
 
 ## 3. Point the bot at the game's window
 
-Press 🎯 **Capture Source** and pick the game's window from the **Windows** tiles. If the game is not open,
-**▶ Launch and pick…** starts it and recommends the window it opens. From now on, everything the bot looks for is
-looked for in that window, and every click lands in it.
+Press ⌖ **Point bot at…**, pick the game's window in the **Windows** tab and press **Select**. If the game is not
+open, **▶ Launch and pick…** starts it and recommends the window it opens. From now on, everything the bot looks for
+is looked for in that window, and every click lands in it.
 
 ## 4. Cut out the button
 
-Open 🗺 **Screens**, press 🖼 **Pictures** in its left rail, and cut a new picture: drag a box around the button the bot should click and name the
-picture `COLLECT`.
+With the reward button showing in the game, press ✂ **Cut picture**. A small bar opens over the game: press
+**▢ Capture one**, drag a box around the button the bot should click and name the picture `COLLECT`.
 
 The picture is a PNG in `src/main/resources/images/`, and the bot knows it by a constant in its own Java:
 
@@ -43,9 +42,9 @@ The picture is a PNG in `src/main/resources/images/`, and the bot knows it by a 
 public static final ImageTemplate COLLECT = new ImageTemplate("images/collect.png");
 ```
 
-That line is in `Pictures.java`, which the SDK keeps for you in the package `plugins.com_github_botmakerdev.botmaker_sdk`
-under your main class's. 🖼 **Pictures** renames or recuts a picture,
-and a rename carries every block that uses it.
+That line is in `Pictures.java`, which the SDK keeps for you in the package
+`plugins.com_github_botmakerdev_botmaker_sdk.sdk_plugin` under your main class's. 🧩 **Elements**, in 🗺 Screens' left
+rail, renames or replaces a picture, and a rename carries every block that uses it.
 
 ## 5. Put the button on the map
 

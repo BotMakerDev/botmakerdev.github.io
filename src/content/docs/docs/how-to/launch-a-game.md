@@ -24,8 +24,8 @@ Some games need one more step:
   started with Bottles.
 - **An Android game not installed yet:** search Google Play for it, or **Install from file…** for an APK, and pick
   the instance to install it on. Studio starts the instance first if it is stopped.
-- **A game on a phone:** connect the phone over `adb`. Phones are listed under **Phones** in 🎯 Capture Source,
-  by serial number.
+- **A game on a phone:** connect the phone over `adb`. Phones are listed in ⌖ **Point bot at…**, tab
+  **Emulators & phones**, under **Phones**.
 
 Before a launch, Studio checks that the game can start: it waits out a download the launcher is running, offers
 to open a launcher that is signed out, and offers to install a game that is not installed.
@@ -83,19 +83,20 @@ Google Play, and never presses a price, **Buy** or **Pre-register**.
 
 ## 2. Point the bot at the game's window
 
-Press 🎯 **Capture Source**. Pick the game's window from **Windows**, an emulator from **Emulators**, a whole
-monitor or the desktop. If the game is not open yet, **▶ Launch and pick…** starts it and recommends the window it
-opens. Everything the bot looks for is looked for there.
+A new bot is on **Automatic**: it reads the window, the emulator or the phone its game is launched in. To choose
+yourself, press ⌖ **Point bot at…**. Pick the game's window from **Windows**, a device from **Emulators & phones**, or
+a monitor or the whole desktop from **Screens**, then press **Select**. If the game is not open yet,
+**▶ Launch and pick…** starts it and recommends the window it opens. Everything the bot looks for is looked for there.
 
 ## 3. Choose where the game runs
 
-Open ⚙ **Bot Settings**, section **Run the game in**:
+Open **Project ▸ Parameters…** and find `gameRunsIn` in the SDK's group `Settings`:
 
 - **A private display** (Linux, and the default there): the game runs on a display of the bot's own and never
   appears on your desktop, so you keep using your computer. Steam, Heroic and Faugus run one copy per user, so if
   one is already open on your desktop, Studio offers to close it before the launch.
 - **My desktop:** you watch the bot work, and share the screen with it. Events go to the game's window; if a game
-  ignores them, tick **Take over the mouse and keyboard**, and the pointer moves to each click and back.
+  ignores them, turn on `takeOver` in the same group, and the pointer moves to each click and back.
 - **A virtual machine** (Windows): the game runs in a virtual machine Studio set up, and you keep using your computer.
 
 ## Who picks, the author or the runner
@@ -104,7 +105,8 @@ The games the bot supports are its author's list. Somebody who only runs the bot
 **Runner** window (to see it as they do, press **👁 Preview**). With no pick, a run starts the first game on the
 list that this computer can launch. Both are plain Java under the bot's package (`src/main/java/<your package>/`).
 
-The author's list is the bot's own data, committed with it, in `plugins/com_github_botmakerdev/botmaker_sdk/Sdk.java`:
+The author's list is the bot's own data, committed with it, in
+`plugins/com_github_botmakerdev_botmaker_sdk/sdk_plugin/Sdk.java`:
 
 ```java
 @SdkValue(SdkValue.Id.LAUNCH_TARGETS)
@@ -113,8 +115,9 @@ public static List<Launcher> launchTargets() {
 }
 ```
 
-The pick is a parameter, private to each computer, in the SDK's group `Game`,
-`params/com_github_botmakerdev/botmaker_sdk/Game.java`:
+The pick is a parameter, in the SDK's group `Game`. The method below, in
+`params/com_github_botmakerdev_botmaker_sdk/sdk_plugin/Game.java`, holds the bot's default and is published with it;
+what each person picks stays on their computer:
 
 ```java
 @SdkValue(SdkValue.Id.LAUNCH_TARGET)

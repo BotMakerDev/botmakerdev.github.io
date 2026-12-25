@@ -85,26 +85,26 @@ The method is named after the id in camel case (`WELCOME` is `welcome`) and sits
 package `params.<groupId>.<artifactId>`. Studio appends it whenever the group has no method with that mark. The
 Parameters window never renames, retypes or removes it, because the bot's own code names it.
 
-`params/` is private to each computer and never committed, published or put in a `.bmk`. The committed
-`starting-params/` mirrors it with the author's starting values and fills what `params/` lacks; a new parameter's
-starting copy holds its type's blank value, not the value on the author's computer.
+`params/` is part of the bot: it is committed, published and put in a `.bmk`. A method's body is the author's default,
+which everyone who gets the bot can read, so never put a private value there. A value changed in the Runner or in
+**Project ▸ Parameters** is not written into the method: it stays on that computer, outside the bot, and is not
+published. Only the author's **Make this the starting value**, in the parameter's menu, writes it into the method.
 
 ### A method value
 
 ```java
-public static final ManagedMethod<BotSettings> SETTINGS = ManagedValue.method(SdkValue.Id.SETTINGS)
+public static final ManagedMethod<Duration> RESTARTS_WITHIN = ManagedValue.method(SdkValue.Id.RESTARTS_WITHIN)
         .in(SdkValue.Holder.SDK)
-        .holds(BotSettings.class, BotSettings.DEFAULTS)
-        .because("These are the bot's settings — delays, confidence, input and its private display. Change"
-                + " them in ⚙ Bot Settings.");
+        .holds(Duration.class, BotSettings.DEFAULT_RESTARTS_WITHIN)
+        .because("The while the game restarts are counted over. " + TUNED);
 ```
 
 `SdkValue.Holder.SDK` is the class `Sdk`. In the bot it is a method marked with the id, whose one `return` Studio rewrites:
 
 ```java
-@SdkValue(SdkValue.Id.SETTINGS)
-public static BotSettings settings() {
-    return BotSettings.DEFAULTS;
+@SdkValue(SdkValue.Id.RESTARTS_WITHIN)
+public static Duration restartsWithin() {
+    return Duration.ofMinutes(30);
 }
 ```
 
@@ -127,7 +127,8 @@ after `openSet(id)` picks what a member is:
 public static final ManagedOpenSet.OfConstants<ImageTemplate> PICTURES = ManagedValue.openSet(SdkValue.Id.PICTURES)
         .of(ImageTemplate.class)
         .in(SdkValue.Holder.PICTURES)
-        .because("Picture constants are managed in 🖼 Manage Pictures.");
+        .because("Picture constants are managed in 🗺 Screens ▸ 🧩 Elements, which renames the picture and every"
+                + " use of it together.");
 ```
 
 For a set whose members are told apart by name rather than by value, such as two plans that both start empty,

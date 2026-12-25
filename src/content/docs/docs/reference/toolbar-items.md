@@ -39,7 +39,7 @@ The steps, in order:
 | Step | Says |
 |---|---|
 | `ToolbarItem.id(id)` | An id unique within your plugin. Keep it a constant: Studio remembers a button's state by it. |
-| `.label("⚙ Bot Settings")` or `.label(Owner::label)` | The button's text. A supplier is read again whenever Studio refreshes the bar, so a button can say what the project holds now. |
+| `.label("🗺 Screens")` or `.label(Owner::label)` | The button's text. A supplier is read again whenever Studio refreshes the bar, so a button can say what the project holds now. |
 | `.tooltip(sentence)` | What pressing it does. A button is a glyph and two words; the tooltip says the rest. |
 | `.onBar(order)` or `.inOverlay(order)` | Where it goes: your tab on the main bar, or the overlay editor's Actions tab. Low order first, among your own items only. |
 | `.enabledWhen(…)` | Optional: when it may be pressed. `ALWAYS` unless said. |
@@ -75,5 +75,5 @@ For a condition only your plugin understands, leave the button pressable and hav
 | `overWindowTitle()` | The title of the window the overlay editor is drawn over. Empty on the main bar. |
 | `overBounds()` | Where that window is now, asked at press time. Empty on the main bar. |
 
-An item `inOverlay` acts on the window the overlay is drawn over, such as the SDK's **⌖ Point bot here**. A pane
+An item `inOverlay` acts on the window the overlay is drawn over. A pane
 rather than a button belongs in the overlay editor's tool tabs instead ([Overlays](/docs/reference/overlays/)).

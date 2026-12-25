@@ -77,7 +77,7 @@ the holder gives, so a holder handed to the wrong step does not compile.
 | `.trial(…)` | a method reference | The entry Studio calls to try one statement with **▶ Try**. | [Assistant tools](/docs/reference/assistant-tools/#-try-the-trial-entry) |
 | `.readiness(…)` | a method reference | Whether the bot can start now, shown before a person presses Start. | [Lifecycle and services](/docs/reference/plugin-services/#saying-whether-a-bot-can-start) |
 | `.onProjectOpened(…)`, `.onProjectClosing(…)` | method references | What the plugin does when a project opens and closes. | [Lifecycle and services](/docs/reference/plugin-services/) |
-| `.catalog(…)` | `CatalogHolder`: `catalog()`, one holder | A palette built by hand instead of the one Studio finds; rarely wanted. | [The palette](#the-palette) |
+| `.palette(…)` | `PaletteHolder`: `palette()`, one holder | The classes whose methods Studio offers as blocks, and what is said of them (`palette` package). | [The palette](#the-palette) |
 
 **Nothing is built before Studio asks.** A plugin is constructed while a project opens, and by tools that have
 no JavaFX at all, such as `botmaker plugin validate` and the catalog's checks. A holder is a concrete class with a
@@ -94,35 +94,48 @@ type, so none is declared. An editor edits a value as the bot wrote it, an `Expr
 
 ## The palette
 
-A plugin names none of its blocks. Studio finds the classes marked `@Palette` in its jar and offers every public
-method of each as a block; the annotations in the `palette` package curate that:
+The palette says which classes of your library Studio offers. Every public method of an offered class is a block,
+unless a step hides it. The library itself carries no mark of any of this. From the example plugin:
 
 ```java
-@Palette(category = "util", categoryLabel = "Greeter", icon = "👋")
-public final class ExampleApi {
-    public static String greet(String who) { return "Hello, " + who + "!"; }
+public final class ExamplePalette implements PaletteHolder {
 
-    @Hidden
-    public static String internalHelper(String who) { … }
+    @Override
+    public PaletteSteps palette() {
+        return PaletteSteps.of()
+                .offer(ExampleApi.class, Category.of("util", "Greeter"), "👋", "")
+                .hidden((Ref.Of1<String, String>) ExampleApi::internalHelper,
+                        "a public method a bot never calls itself");
+    }
 }
 ```
 
-| Annotation | Means |
-|---|---|
-| `@Palette` | The class is offered, in a category. |
-| `@Hidden` | This member is not offered. |
-| `@PaletteDefault` | The form a block is written with, when a method has several and their parameter count does not decide. |
-| `@PaletteLabel` | A menu name other than the member's own. |
+The plugin names it with `.palette(ExamplePalette.class)`. A member is named by method reference, cast to the
+`Ref.OfN` or `Ref.VoidN` of its shape (`Ref` is in the `value` package), so a rename in the library follows here or
+fails to compile.
 
-A palette that does not make sense is reported, never thrown: the menu misses an entry, and the project still
-opens.
+| Step | Means |
+|---|---|
+| `.offer(Owner.class, category)`, `.offer(Owner.class, category, icon, label)` | The class is offered, in a category. A blank icon or label means none. |
+| `.hidden(member)`, `.hidden(member, why)` | The member is not offered, in any of its forms. |
+| `.byDefault(member)` | The form a block is written with, when a method has several and their parameter count does not decide. |
+| `.label(member, text)` | A menu name other than the member's own. |
+| `.fills(factory, label)` | The factory's return type is a value the bot fills in: a fresh one is a call to the factory, and nobody edits it. |
+| `.entryPoint(member)` | The member is offered only in `main`: the call that starts the bot. |
+| `.readsScreen(members…)` | What the members answer was read off the screen, so it is hidden in a run's trace that leaves the computer. |
+| `.untraced(members…)` | Calls to the members are left out of a run's trace. |
+
+Steps that contradict each other, such as a class offered twice or a hidden member given a label, throw when the
+palette is built, so your plugin's own tests catch them.
 
 ## What lives in the bot
 
-Two annotations go on the bot's own code, which is why some plugins need the contract at `compile`:
+Two annotations go on the bot's own code. The second is why some plugins need the contract at `compile`:
 
-- **`@Param`** (`params` package) on a static field makes it a parameter: whoever runs the bot may change it in
-  the Runner window.
+- **`@Param`** (`botmaker-bot-api`, package `com.botmaker.bot.params`) marks a class as a group of parameters, and each
+  method of a `@Param` group is a parameter: its body is the author's default. Whoever runs the bot may change the value
+  of one marked `@Param.Shown` in the Runner window, unless it is one the bot writes itself during a run
+  (`changes = DURING_RUN`).
 - **A plugin's managed values** are Java in the bot, marked with the plugin's own annotation, itself marked
   `@ManagedMarker` (`managed` and `source` packages). Each is a `public static` method or field Studio keeps up to
   date from the plugin's windows, rewriting only the value, never the code around it.
