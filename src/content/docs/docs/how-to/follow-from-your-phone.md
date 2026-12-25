@@ -16,12 +16,15 @@ F-Droid and Obtainium also keep the app up to date.
 
 1. In Studio, choose **Edit in Studio** on any bot's card: the button you need is on the editor's toolbar, and you
    change nothing in the bot. Press 🎮 **Pilot**. The **Remote Pilot** window opens. Press **Start**.
-2. Unfold **How it connects** and pick the way your phone reaches the computer, then **Switch to this way…**:
+2. The window uses the **BotMaker relay** until you pick another way: it works from anywhere, with nothing else to
+   install. The window marks it *(public internet)*, but the relay cannot read what passes. To use another way, unfold **How it connects**, pick it, then
+   **Switch to this way…**:
    - **Local network**: the phone and the computer are on the same Wi-Fi, and there is nothing else to install. Use
      it on a network you trust, such as the one at home.
    - **Tailscale**: from anywhere, with [Tailscale](https://tailscale.com) installed on both and signed in to the same
      account.
-   - The ways marked *(public internet)* also work from anywhere, but whoever has their link can drive your computer.
+   - **Tailscale Funnel** and **Cloudflare quick tunnel** also work from anywhere, on a public address: whoever has
+     their link can drive your computer.
 3. In the app, open **My PCs**, then **Add a PC without the account ▸ Scan QR**, and scan the code the window shows.
 
 The app remembers the computer: next time, tap its name in **My PCs**. The code lets a phone drive your computer, so

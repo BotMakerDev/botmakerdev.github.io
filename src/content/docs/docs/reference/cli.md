@@ -61,6 +61,23 @@ botmaker bot unpublish --repo=<owner/name> [--release=<tag>]
 Opens the pull request that removes the bot's catalog entry, or with `--release` only that release. Nothing else
 changes.
 
+### bot yank
+
+```
+botmaker bot yank --repo=<owner/name> --release=<tag> --reason=<text>
+botmaker bot yank --repo=<owner/name> --release=<tag> --undo
+```
+
+Opens the pull request that marks one release of the bot as pulled, with the reason, or with `--undo` no longer
+pulled. Nothing else changes.
+
+| Option | |
+|---|---|
+| `--repo` | The bot's repository. |
+| `--release` | The release to yank. |
+| `--reason` | Why, in 1 to 300 characters, shown to whoever is on the release. |
+| `--undo` | List the release again. It takes no `--reason`. |
+
 ### bot list
 
 List the bots the catalog lists, with their rank.
@@ -85,17 +102,32 @@ for each release already. See [Run a bot](/docs/how-to/run-a-bot/).
 
 ```
 botmaker bot run [<folder>] [--entry=<title>]
+botmaker bot run [<folder>] --runs=<N> [--pin=[<run>:]<pool>=<value>]… [--all-or-none] [--dry-run] [-y]
 ```
 
 Run a bot from the terminal, with Studio open or closed. BotMaker's core opens the bot and runs its `main`, or the
 run a plugin declares with that toolbar title. The bot's output is printed as it comes, and the end says how the run
 ended and where its run log is. Ctrl+C stops the run. Studio must have been started once on this computer.
 
+With `--runs`, it starts several runs of the bot's `main` at once, each dealt its own row of the bot's pools. It shows
+what can run and asks before it starts; the runs go on after the command ends.
+
+| Option | |
+|---|---|
+| `<folder>` | The bot's folder. Default: the current folder. |
+| `--entry` | A run a plugin declares, by its toolbar title. Default: the bot's `main`. |
+| `--runs` | How many runs to start at once. |
+| `--pin` | With `--runs`: fix a pick, the pool and the value as `--dry-run` writes them; run 1 when no run is given. Repeatable. |
+| `--all-or-none` | With `--runs`: start none unless all of them can run. |
+| `--dry-run` | With `--runs`: only show how many can run and what each is dealt. |
+| `-y`, `--yes` | With `--runs`: start what can run without asking. |
+
 | Exit code | |
 |---|---|
-| `0` | The run ended. |
+| `0` | The run ended. With `--runs`: they started, or the dry run counted them. |
 | `1` | The bot did not start: its compile failed, or the start was refused. |
 | `2` | The bot could not be opened, or BotMaker's core did not answer. |
+| `3` | `--all-or-none`, and fewer can run than asked. |
 | `130` | Stopped by Ctrl+C. |
 
 ## botmaker plugin
@@ -160,7 +192,11 @@ also checks that the published pom declares the coordinate JitPack serves for th
 | `--coordinate` | Check a published artifact instead of a working copy: catches a plugin that builds on your machine but publishes a pom nobody else can resolve. |
 
 It also compares the library with the one your last release pinned: a public member removed or reshaped needs a
-`@Migrate` rule in the plugin, or its name in the pom's `<botmaker.removed>`.
+`@Migrate` rule in the plugin, or its name in the pom's `<botmaker.removed>`. A member that is still there but was
+made static, is no longer static, or went from public to protected counts as changed, and is reported too.
+
+Managed values are judged as BotMaker writes them. One with no starting value is refused when BotMaker has nothing to
+start it with, such as an enum, or a type that no plugin declares.
 
 ### plugin check
 
@@ -171,7 +207,9 @@ botmaker plugin check [--json] [<dir>]
 Build the plugin, then list what its glue leaves out of the library: a factory with no shape, a type a bot builds
 that Studio cannot read back, an overload with no reference, a class the palette neither offers nor hides. Dismiss
 one in `src/main/botmaker/check.txt`, `<member> <reason>` per line; a line naming a member that is gone is reported.
-Exit 1 while a gap or a stale line is left.
+Exit 1 while a gap or a stale line is left, or when the plugin's library is not among its dependencies. A plugin meant
+to have no library says `<botmaker.library>none</botmaker.library>` in its pom: it passes, and the answer says nothing
+was compared.
 
 | Option | |
 |---|---|
@@ -194,6 +232,22 @@ compiles, every file written is put back. Exit 1 while a gap is left.
 | `<dir>` | The plugin module, or the repository holding it. Default: the current folder. Before `--point`. |
 | `--gap` | Fix only this gap, its member as `plugin check` prints it. Repeatable. Default: every gap. |
 | `--point` | One fact per run, last on the line: its words run to the end. A call is `Type::name` or the member as `plugin check` prints it. |
+
+### plugin migrate
+
+```
+botmaker plugin migrate [--list] [<dir>]
+```
+
+Build the plugin, then list what it owes the bots built on it: each member deprecated for removal, gone or changed
+since the last release, with how it stands. On a terminal it offers, for each open one, to write its `@Migrate` rule's
+skeleton, to drop it with `@Migrate.Dropped`, or to put back a member removed too early. Exit 1 while one stays open.
+See [Plugin migrations](/docs/reference/plugin-migrations/).
+
+| Option | |
+|---|---|
+| `<dir>` | The plugin project. Default: the current folder. |
+| `--list` | Only list, even on a terminal. |
 
 ### plugin run
 
@@ -233,11 +287,108 @@ botmaker plugin unpublish --repo=<owner/name> [--release=<tag>]
 
 Opens the pull request that removes the plugin's catalog entry, or with `--release` only that release.
 
+### plugin yank
+
+```
+botmaker plugin yank --repo=<owner/name> --release=<tag> --reason=<text>
+botmaker plugin yank --repo=<owner/name> --release=<tag> --undo
+```
+
+Opens the pull request that marks one release of the plugin as pulled, with the reason, or with `--undo` no longer
+pulled. The options are those of `bot yank`.
+
 ### plugin list
 
 List the plugins the catalog lists, with their rank.
 
+## botmaker core
+
+BotMaker's core is the process that holds the open bots, runs them and serves the assistant's tools; Studio is one of
+its clients. Only `start`, `restart` and `open` start a core when none runs.
+
+| Command | |
+|---|---|
+| `core status [--json]` | What the core holds now. |
+| `core watch [--kind=<kind>,…]` | Follow what the core hears, one line per event, until it ends or Ctrl+C. |
+| `core dashboard [--print]` | Open the core's dashboard in the browser, or print its link, which is good once and for a minute. |
+| `core start` | Start the core unless one runs. |
+| `core quit [--force]` | End the core. Refused while a bot runs, and, unless `--force`, while Studio or an assistant uses it. |
+| `core restart [--force]` | End the core and start a fresh one. |
+| `core open <dir>` | Open a project in the core. |
+| `core close [--force] [--keep-run]` | Close the open project. Refused while Studio holds it. `--keep-run` lets a bot running now finish first. |
+| `core reload` | Read the open project's libraries and plugins again, as after a change of its pom. |
+| `core stop [<run_id>\|all]` | Stop the run, or the one named, or all of this bot's. |
+| `core pilot [<act>]` | The Remote Pilot; see below. |
+
+| Exit code | |
+|---|---|
+| `0` | Done. |
+| `1` | The core refused. |
+| `2` | No core runs on this computer, or it could not be reached. |
+
+### core pilot
+
+```
+botmaker core pilot [--transport=<transport>] [status|start|stop|reset]
+```
+
+Show the open bot's game in the BotMaker phone app. `start` prints the code to scan, in a terminal only, since whoever
+holds it controls the game; `reset` makes a new one. With no word it says the pilot's status. See
+[Follow it from your phone](/docs/how-to/follow-from-your-phone/).
+
+`--transport` is for `start`, and is remembered: `relay` (until you pick another), `tailnet`, `funnel`, `quick-tunnel`
+or `lan`. `funnel` and `quick-tunnel` are on the public internet.
+
 ## Other commands
+
+### reports
+
+```
+botmaker reports [--repo=<owner/repo> | --run=<folder>] [--group-by=<dimension>]
+                 [--level=warn|error] [--since=<yyyy-mm-dd>] [--json]
+```
+
+Count a bot's reported problems. It reads the issues BotMaker opened on the bot's repository, or run logs with `--run`.
+See [Read your bot's reports](/docs/how-to/read-your-bots-reports/).
+
+| Option | |
+|---|---|
+| `--repo` | The bot's GitHub repository. Default: the folder's `upstream` remote, else its `origin`. |
+| `--run` | A `run.jsonl`, a run's folder, or a folder of runs (`target/botmaker-runs`). |
+| `--group-by` | What to count by, a dimension the reports list. Default: the first one. |
+| `--level` | Only this level. |
+| `--since` | Only problems met from this day on (UTC). |
+| `--json` | Answer in JSON. |
+
+### tool
+
+```
+botmaker tool [--project=<dir>] [<plugin>] [<operation>]
+```
+
+Run a plugin's operation: one of its assistant tools, or one of its runs. With no plugin it lists the plugins that have
+some; with a plugin (`sdk`, or `groupId:artifactId`), its operations. The bot is `--project`, or this folder when it
+holds one. A tool that needs values is called from Studio or the assistant.
+
+| Exit code | |
+|---|---|
+| `0` | Done. |
+| `1` | The tool refused, or the run did not start. |
+| `2` | The command line named nothing that exists, or BotMaker could not be reached. |
+| `130` | Stopped by Ctrl+C. |
+
+### advisory
+
+```
+botmaker advisory new --repo=<owner/name> --release=<tag>[,<tag>…] --severity=<low|medium|high|critical>
+                      --summary=<text> [--url=<https link>]
+botmaker advisory extend --release=<tag>[,<tag>…] <id>
+botmaker advisory withdraw --reason=<text> <id>
+```
+
+For the catalog's admins: open the pull request that files a security advisory against releases of one entry, names
+more releases in it, or withdraws it. An advisory is never deleted. `<id>` is `BMA-<year>-<number>`; the summary and
+the reason hold 1 to 300 characters.
 
 ### doctor
 
@@ -317,8 +468,25 @@ botmaker studio [<project>] [--studio=<command>]
 ```
 
 Start the released Studio on its own, optionally on a project of `~/BotMakerProjects`. What it prints goes to a log
-in BotMaker's cache folder, whose path is said. `botmaker studio set --command <command>` says once where Studio
-is, if not where its installer puts it.
+in BotMaker's cache folder, whose path is said.
+
+### studio set
+
+```sh
+botmaker studio set [--command=<command>] [--umbrella=<dir>] [--forget-command] [--forget-umbrella]
+```
+
+Say once where Studio is, if not where its installer puts it: a released Studio's command, a BotMaker source checkout,
+or both. With no option it says what is saved.
+
+### studio dev
+
+```sh
+botmaker studio dev [--no-build] [--no-ui] [--umbrella=<dir>] [<project>]
+```
+
+For BotMaker's own developers: build the Studio of a BotMaker source checkout and start it. `--no-build` starts what was
+built last; `--no-ui` keeps the assistant from pressing or reading Studio's windows.
 
 ### studio update
 
@@ -331,6 +499,3 @@ Update the installed Studio to its latest release, the way it was installed: the
 run. Each download is checked against the release's `checksums_sha256.txt`. Root is
 asked by `sudo` at a terminal, else `pkexec`. It refuses while Studio runs. `--check` says the installed and latest
 versions and how it would update, and installs nothing. Studio's *Help ▸ Check for Updates* does the same.
-
-Releasing BotMaker itself is no longer a `botmaker` command: its maintainers use
-[sluice](https://github.com/BotMakerDev/sluice) (`sluice preview`, `sluice release`).
