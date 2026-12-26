@@ -192,11 +192,7 @@ also checks that the published pom declares the coordinate JitPack serves for th
 | `--coordinate` | Check a published artifact instead of a working copy: catches a plugin that builds on your machine but publishes a pom nobody else can resolve. |
 
 It also compares the library with the one your last release pinned: a public member removed or reshaped needs a
-`@Migrate` rule in the plugin, or its name in the pom's `<botmaker.removed>`. A member that is still there but was
-made static, is no longer static, or went from public to protected counts as changed, and is reported too.
-
-Managed values are judged as BotMaker writes them. One with no starting value is refused when BotMaker has nothing to
-start it with, such as an enum, or a type that no plugin declares.
+`@Migrate` rule in the plugin, or its name in the pom's `<botmaker.removed>`.
 
 ### plugin check
 
@@ -207,9 +203,7 @@ botmaker plugin check [--json] [<dir>]
 Build the plugin, then list what its glue leaves out of the library: a factory with no shape, a type a bot builds
 that Studio cannot read back, an overload with no reference, a class the palette neither offers nor hides. Dismiss
 one in `src/main/botmaker/check.txt`, `<member> <reason>` per line; a line naming a member that is gone is reported.
-Exit 1 while a gap or a stale line is left, or when the plugin's library is not among its dependencies. A plugin meant
-to have no library says `<botmaker.library>none</botmaker.library>` in its pom: it passes, and the answer says nothing
-was compared.
+Exit 1 while a gap or a stale line is left.
 
 | Option | |
 |---|---|
@@ -239,8 +233,8 @@ compiles, every file written is put back. Exit 1 while a gap is left.
 botmaker plugin migrate [--list] [<dir>]
 ```
 
-Build the plugin, then list what it owes the bots built on it: each member deprecated for removal, gone or changed
-since the last release, with how it stands. On a terminal it offers, for each open one, to write its `@Migrate` rule's
+Build the plugin, then list what it owes the bots built on it: each member deprecated for removal or gone since
+the last release, with how it stands. On a terminal it offers, for each open one, to write its `@Migrate` rule's
 skeleton, to drop it with `@Migrate.Dropped`, or to put back a member removed too early. Exit 1 while one stays open.
 See [Plugin migrations](/docs/reference/plugin-migrations/).
 

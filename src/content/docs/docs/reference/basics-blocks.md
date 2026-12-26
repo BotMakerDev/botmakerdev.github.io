@@ -41,8 +41,8 @@ A field declared `Integer`, `Long` and so on gets the same editor as its primiti
   shown as you wrote it, never rewritten.
 - **A value out of range is shown as written**: `new Color(300, 0, 0)` or `LocalDate.of(2026, 13, 1)` is left
   alone rather than replaced.
-- **Opening an editor and pressing OK without a change writes nothing.** A file you only opened comes back byte
-  for byte.
+- **Opening a date, time or duration editor and pressing OK without a change writes nothing.** The value stays as it
+  was written.
 - **The names are written in full** (`java.time.Duration`), so a value never depends on an import.
 
 ## Where another plugin offers more
